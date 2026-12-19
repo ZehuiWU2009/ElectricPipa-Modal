@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "variant": "clean-attack B",
+  "notes": 128,
+  "frames_per_note": 384000,
+  "sample_rate": 48000,
+  "reference_offset_frames": 960,
+  "worst_rms": 2.7451612352738586e-07,
+  "peak_error": 1.701340079307556e-05,
+  "ios_release_build": "passed",
+  "device_playback": "untested"
+}

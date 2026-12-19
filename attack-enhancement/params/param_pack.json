@@ -1,0 +1,481 @@
+{
+  "version": "param-v1",
+  "source": "stage3 ZOOM0041-0046, 44 anchors, 6 bad excluded -> 38",
+  "note": "合成端只查 (string,fret)，不读逐音录音/残差",
+  "global": {
+    "loud_model": {
+      "form": "loud_db = a*ln(tau_s) + b",
+      "a": -8.6239,
+      "b": 24.4012,
+      "r": -0.8303,
+      "mae_db": 2.252,
+      "n": 38
+    },
+    "attack_rise_ms": 1.0,
+    "attack_decay_cap_s": 0.03,
+    "n_harmonics": 24,
+    "sr": 48000
+  },
+  "strings": {
+    "s1": {
+      "centroid_khz": 3.7334,
+      "centroid_iqr": [
+        3.3886,
+        4.254
+      ],
+      "noise_ratio": 0.071,
+      "noise_iqr": [
+        0.0516,
+        0.138
+      ]
+    },
+    "s2": {
+      "centroid_khz": 2.3744,
+      "centroid_iqr": [
+        2.2315,
+        2.5563
+      ],
+      "noise_ratio": 0.0726,
+      "noise_iqr": [
+        0.05,
+        0.101
+      ]
+    },
+    "s3": {
+      "centroid_khz": 2.2107,
+      "centroid_iqr": [
+        2.0408,
+        2.2714
+      ],
+      "noise_ratio": 0.0569,
+      "noise_iqr": [
+        0.0473,
+        0.0771
+      ]
+    },
+    "s4": {
+      "centroid_khz": 2.0551,
+      "centroid_iqr": [
+        1.939,
+        2.4177
+      ],
+      "noise_ratio": 0.1734,
+      "noise_iqr": [
+        0.1111,
+        0.2966
+      ]
+    }
+  },
+  "positions": {
+    "s1": {
+      "0": {
+        "pos": "open",
+        "tau_s": 2.515,
+        "status": "measured",
+        "measured_f0": 222.22
+      },
+      "5": {
+        "pos": "xiang5",
+        "tau_s": 2.705,
+        "status": "measured",
+        "measured_f0": 296.3
+      },
+      "7": {
+        "pos": "pin01",
+        "tau_s": 2.38,
+        "status": "measured",
+        "measured_f0": 331.03
+      },
+      "9": {
+        "pos": "pin03",
+        "tau_s": 1.68,
+        "status": "measured",
+        "measured_f0": 372.09
+      },
+      "12": {
+        "pos": "pin06",
+        "tau_s": 1.965,
+        "status": "measured",
+        "measured_f0": 444.44
+      },
+      "15": {
+        "pos": "pin09",
+        "tau_s": 1.51,
+        "status": "measured",
+        "measured_f0": 527.47
+      },
+      "18": {
+        "pos": "pin12",
+        "tau_s": 1.18,
+        "status": "measured",
+        "measured_f0": 631.58
+      },
+      "21": {
+        "pos": "pin15",
+        "tau_s": 1.1625,
+        "status": "interpolated",
+        "measured_f0": 750.0
+      },
+      "24": {
+        "pos": "pin18",
+        "tau_s": 1.145,
+        "status": "measured",
+        "measured_f0": 888.89
+      },
+      "27": {
+        "pos": "pin21",
+        "tau_s": 0.7871,
+        "status": "interpolated",
+        "measured_f0": 1043.48
+      },
+      "31": {
+        "pos": "pin24",
+        "tau_s": 0.31,
+        "status": "measured",
+        "measured_f0": 1333.33
+      }
+    },
+    "s2": {
+      "0": {
+        "pos": "open",
+        "tau_s": 2.515,
+        "status": "measured",
+        "measured_f0": 165.52
+      },
+      "5": {
+        "pos": "xiang5",
+        "tau_s": 2.405,
+        "status": "measured",
+        "measured_f0": 220.18
+      },
+      "7": {
+        "pos": "pin01",
+        "tau_s": 1.85,
+        "status": "measured",
+        "measured_f0": 247.42
+      },
+      "9": {
+        "pos": "pin03",
+        "tau_s": 1.975,
+        "status": "measured",
+        "measured_f0": 277.46
+      },
+      "12": {
+        "pos": "pin06",
+        "tau_s": 1.55,
+        "status": "measured",
+        "measured_f0": 331.03
+      },
+      "15": {
+        "pos": "pin09",
+        "tau_s": 1.405,
+        "status": "measured",
+        "measured_f0": 393.44
+      },
+      "18": {
+        "pos": "pin12",
+        "tau_s": 1.985,
+        "status": "measured",
+        "measured_f0": 475.25
+      },
+      "21": {
+        "pos": "pin15",
+        "tau_s": 1.32,
+        "status": "measured",
+        "measured_f0": 558.14
+      },
+      "24": {
+        "pos": "pin18",
+        "tau_s": 0.53,
+        "status": "measured",
+        "measured_f0": 666.67
+      },
+      "27": {
+        "pos": "pin21",
+        "tau_s": 0.6864,
+        "status": "interpolated",
+        "measured_f0": 800.0
+      },
+      "31": {
+        "pos": "pin24",
+        "tau_s": 0.895,
+        "status": "measured",
+        "measured_f0": 1000.0
+      }
+    },
+    "s3": {
+      "0": {
+        "pos": "open",
+        "tau_s": 3.025,
+        "status": "measured",
+        "measured_f0": 147.69
+      },
+      "5": {
+        "pos": "xiang5",
+        "tau_s": 2.535,
+        "status": "measured",
+        "measured_f0": 196.72
+      },
+      "7": {
+        "pos": "pin01",
+        "tau_s": 2.275,
+        "status": "measured",
+        "measured_f0": 221.2
+      },
+      "9": {
+        "pos": "pin03",
+        "tau_s": 1.745,
+        "status": "measured",
+        "measured_f0": 248.7
+      },
+      "12": {
+        "pos": "pin06",
+        "tau_s": 1.96,
+        "status": "measured",
+        "measured_f0": 296.3
+      },
+      "15": {
+        "pos": "pin09",
+        "tau_s": 1.71,
+        "status": "interpolated",
+        "measured_f0": 352.94
+      },
+      "18": {
+        "pos": "pin12",
+        "tau_s": 1.46,
+        "status": "measured",
+        "measured_f0": 421.05
+      },
+      "21": {
+        "pos": "pin15",
+        "tau_s": 1.76,
+        "status": "measured",
+        "measured_f0": 500.0
+      },
+      "24": {
+        "pos": "pin18",
+        "tau_s": 0.935,
+        "status": "measured",
+        "measured_f0": 585.37
+      },
+      "27": {
+        "pos": "pin21",
+        "tau_s": 0.9457,
+        "status": "interpolated",
+        "measured_f0": 695.65
+      },
+      "31": {
+        "pos": "pin24",
+        "tau_s": 0.96,
+        "status": "measured",
+        "measured_f0": 888.89
+      }
+    },
+    "s4": {
+      "0": {
+        "pos": "open",
+        "tau_s": 2.205,
+        "status": "measured",
+        "measured_f0": 110.34
+      },
+      "5": {
+        "pos": "xiang5",
+        "tau_s": 2.48,
+        "status": "measured",
+        "measured_f0": 146.79
+      },
+      "7": {
+        "pos": "pin01",
+        "tau_s": 1.575,
+        "status": "measured",
+        "measured_f0": 165.52
+      },
+      "9": {
+        "pos": "pin03",
+        "tau_s": 1.025,
+        "status": "measured",
+        "measured_f0": 186.05
+      },
+      "12": {
+        "pos": "pin06",
+        "tau_s": 2.125,
+        "status": "measured",
+        "measured_f0": 221.2
+      },
+      "15": {
+        "pos": "pin09",
+        "tau_s": 1.365,
+        "status": "measured",
+        "measured_f0": 262.3
+      },
+      "18": {
+        "pos": "pin12",
+        "tau_s": 2.065,
+        "status": "measured",
+        "measured_f0": 313.73
+      },
+      "21": {
+        "pos": "pin15",
+        "tau_s": 2.02,
+        "status": "measured",
+        "measured_f0": 372.09
+      },
+      "24": {
+        "pos": "pin18",
+        "tau_s": 1.805,
+        "status": "measured",
+        "measured_f0": 440.37
+      },
+      "27": {
+        "pos": "pin21",
+        "tau_s": 1.2179,
+        "status": "interpolated",
+        "measured_f0": 527.47
+      },
+      "31": {
+        "pos": "pin24",
+        "tau_s": 0.435,
+        "status": "measured",
+        "measured_f0": 657.53
+      }
+    }
+  },
+  "model_f0": {
+    "s1": [
+      220.0,
+      233.082,
+      246.942,
+      261.626,
+      277.183,
+      293.665,
+      311.127,
+      329.628,
+      349.228,
+      369.994,
+      391.995,
+      415.305,
+      440.0,
+      466.164,
+      493.883,
+      523.251,
+      554.365,
+      587.33,
+      622.254,
+      659.255,
+      698.456,
+      739.989,
+      783.991,
+      830.609,
+      880.0,
+      932.328,
+      987.767,
+      1046.502,
+      1108.731,
+      1174.659,
+      1244.508,
+      1318.51
+    ],
+    "s2": [
+      164.814,
+      174.614,
+      184.997,
+      195.998,
+      207.652,
+      220.0,
+      233.082,
+      246.942,
+      261.626,
+      277.183,
+      293.665,
+      311.127,
+      329.628,
+      349.228,
+      369.994,
+      391.995,
+      415.305,
+      440.0,
+      466.164,
+      493.883,
+      523.251,
+      554.365,
+      587.33,
+      622.254,
+      659.255,
+      698.456,
+      739.989,
+      783.991,
+      830.609,
+      880.0,
+      932.328,
+      987.767
+    ],
+    "s3": [
+      146.832,
+      155.563,
+      164.814,
+      174.614,
+      184.997,
+      195.998,
+      207.652,
+      220.0,
+      233.082,
+      246.942,
+      261.626,
+      277.183,
+      293.665,
+      311.127,
+      329.628,
+      349.228,
+      369.994,
+      391.995,
+      415.305,
+      440.0,
+      466.164,
+      493.883,
+      523.251,
+      554.365,
+      587.33,
+      622.254,
+      659.255,
+      698.456,
+      739.989,
+      783.991,
+      830.609,
+      880.0
+    ],
+    "s4": [
+      110.0,
+      116.541,
+      123.471,
+      130.813,
+      138.591,
+      146.832,
+      155.563,
+      164.814,
+      174.614,
+      184.997,
+      195.998,
+      207.652,
+      220.0,
+      233.082,
+      246.942,
+      261.626,
+      277.183,
+      293.665,
+      311.127,
+      329.628,
+      349.228,
+      369.994,
+      391.995,
+      415.305,
+      439.701,
+      466.164,
+      493.883,
+      523.251,
+      554.365,
+      587.33,
+      622.254,
+      659.255
+    ]
+  }
+}
