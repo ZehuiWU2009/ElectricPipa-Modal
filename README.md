@@ -13,12 +13,12 @@ A collection of my work on **reproducing the Pipa sound from measured modal data
 
 | Repository | Role | Boundary |
 |---|---|---|
-| [ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) | The iOS app, its real-time waveguide and measured modal engines, and the 3DGS viewer | Its shipped engine is fitted from stages 1–2; it does **not** use the 2.0.0 kit here and is not modified by this repository |
+| [ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) | The iOS app, its real-time waveguide and modal engines, and the 3DGS viewer | Since v2.25 (2026-12-20) it ships the 2.0.0 kit (`clean.json`) and the frozen final6 layers on the 44 measured anchors; the 1.x kit stays here as the method record |
 | [ElectricPipa-Recordings](https://github.com/ZehuiWU2009/ElectricPipa-Recordings) | The measurement source: 265 cut wav files in three stages, CC BY 4.0 | Stage 3 (ZOOM0041–0046) is the shared input for the 2.0.0 fit and the experiments here; the dataset is not modified |
 | [ElectricPipa-Scan](https://github.com/ZehuiWU2009/ElectricPipa-Scan) | The 3D Gaussian splat and its capture material for the app's viewing page | Visual only, unrelated to the sound work in this repository |
 | ElectricPipa-Modal (this repository) | My two fitted kits plus the attack experiments | Research and reference artefacts only; no app code, no raw recordings |
 
-The app's currently shipped measured-modal voice is a separate line fitted from stages 1–2. The 2.0.0 kit and the experiments here are **not** merged into the app.
+Since v2.25 (2026-12-20) the app ships the 2.0.0 kit — `clean.json` is bundled unchanged (SHA-256 18d42c83…) — together with the frozen `final6` result on its 44 measured anchors. The 1.x kit and the rejected experiments remain here as the method record, and this repository is not modified by the app.
 
 ## What is in here
 
@@ -49,7 +49,7 @@ The audio resources of kit 1.x (32 wav, the `Dynamics/` and `Fretted/` folders) 
 
 ## Status and limits
 
-- Neither generation is merged into the `ElectricPipa` app; the app's current voice is a different engine.
+- The 1.x kit is not in the app. Since v2.25 the app ships the 2.0.0 kit and the frozen final6 attack layer on the 44 measured anchors; the parameterised route is not shipped.
 - All listening judgements come from a single listener with no blind ABX test — the main methodological limitation.
 - The 84 interpolated notes have no recordings; metrics on the 44 measured positions cannot be extrapolated to them.
 - This repository is saved as the methodological basis for a paper; the paper is not written.
@@ -64,12 +64,12 @@ The audio resources of kit 1.x (32 wav, the `Dynamics/` and `Fretted/` folders) 
 
 | 仓库 | 定位 | 边界 |
 |---|---|---|
-| [ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) | iOS App、实时波导与实测模态内核、三维泼溅观琴页 | 当前音色由阶段一、二拟合；**不**使用本库的 2.0.0 套件，本库也不改动 App |
+| [ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) | iOS App、实时波导与模态内核、三维泼溅观琴页 | 自 v2.25（2026-12-20）起随包携带 2.0.0 套件（`clean.json`）与 44 个实测锚点上的冻结 final6 层；1.x 套件留在本库作为方法记录 |
 | [ElectricPipa-Recordings](https://github.com/ZehuiWU2009/ElectricPipa-Recordings) | 实测来源：265 个切分 wav、三个阶段，CC BY 4.0 | 阶段三（ZOOM0041–0046）是 2.0.0 拟合与本库实验的共同输入；不改动数据集 |
 | [ElectricPipa-Scan](https://github.com/ZehuiWU2009/ElectricPipa-Scan) | App 观琴页用的三维高斯泼溅及其拍摄素材 | 纯视觉，与本库的声音工作无关 |
 | ElectricPipa-Modal（本仓库） | 我的两代拟合套件加上起音实验 | 只放研究与参考资料；不含 App 代码、不含原始录音 |
 
-App 当前发布的实测模态音色是另一条线，由阶段一、二拟合而来。本库的 2.0.0 套件与这些实验**未**并入 App。
+自 v2.25（2026-12-20）起，App 随包携带 2.0.0 套件——`clean.json` 原样打包（SHA-256 18d42c83…）——以及 44 个实测锚点上的冻结 `final6` 成果。1.x 套件与被否掉的实验留在本库作为方法记录，本库不因 App 而改动。
 
 ## 目录内容
 
@@ -100,7 +100,7 @@ attack-enhancement/                基于 2.0.0 套件的起音增强
 
 ## 状态与限制
 
-- 两代套件均未并入 `ElectricPipa` App；App 当前音色是另一套内核。
+- 1.x 套件未进入 App。v2.25 起 App 随包携带 2.0.0 套件与 44 个实测锚点上的冻结 final6 起音层；参数化路线未发布。
 - 全部听感判断来自单一听者、无双盲 ABX——这是方法学的主要局限。
 - 84 个插值音无对应实测录音；44 个实测位置的指标不可外推到它们。
 - 本库作为论文方法学基础保存，论文尚未撰写。

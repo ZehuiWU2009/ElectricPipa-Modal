@@ -22,8 +22,9 @@ app code, and not the raw recordings.
 
 This `attack-enhancement/` directory is one part of `ElectricPipa-Modal`. Its subject is the
 2.0.0 kit at `../modal-fitting/2.0.0/` and its `clean.json` parameter pack, fitted from the same
-stage-3 anchors. The app's measured modal voice in `ElectricPipa` is a different engine;
-this work is **not** merged into it.
+stage-3 anchors. Since v2.25 (2026-12-20) the app ships the 2.0.0 `clean.json` together with the
+frozen `final6` layers on the 44 measured anchors; this directory stays the research record, and
+the parameterised route is not shipped.
 
 ## The problem
 
@@ -138,8 +139,8 @@ matching SHA-256).
 
 ## Status
 
-- The prototype is frozen at `final6`; it is not merged into the app. The parameterised
-  variant has not passed listening review.
+- The prototype is frozen at `final6`, and since v2.25 the app ships it on the 44 measured
+  anchors. The parameterised variant has not passed listening review and is not shipped.
 - All listening judgements come from a single listener, with no blind ABX test — the main
   methodological limitation.
 - The 84 interpolated notes have no recordings; my fitting report explicitly warns that
@@ -160,13 +161,13 @@ matching SHA-256).
 
 | 仓库 | 定位 | 边界 |
 |---|---|---|
-| [ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) | iOS App、实时波导与实测模态内核、三维泼溅观琴页 | 当前音色由阶段一、二拟合；本原型**未**并入 App |
+| [ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) | iOS App、实时波导与模态内核、三维泼溅观琴页 | 自 v2.25（2026-12-20）起随 App 发布 2.0.0 的 `clean.json` 与本目录冻结的 final6 残差层（44 个实测锚点）；参数化路线未进 App |
 | [ElectricPipa-Recordings](https://github.com/ZehuiWU2009/ElectricPipa-Recordings) | 实测来源：265 个切分 wav、三个阶段，CC BY 4.0 | 本目录只用阶段三（ZOOM0041–0046，131 音 + 1 环境音）；不改动数据集 |
 | ElectricPipa-Modal（本仓库） | 两代拟合套件（1.x 与 2.0.0）加上这些起音实验——我用实测模态复现琵琶声的工作 | 只放研究产物；不含 App 代码、不含原始录音 |
 
 本 `attack-enhancement/` 目录是 `ElectricPipa-Modal` 的一部分，研究对象是 `../modal-fitting/2.0.0/`
 的 2.0.0 套件及其 `clean.json` 参数包，它同样由阶段三锚点拟合而来。
-`ElectricPipa` App 的实测模态音色是另一套内核；本工作**未**并入 App。
+`ElectricPipa` App 自 v2.25 起随包携带 2.0.0 的 `clean.json` 与 final6 在 44 个实测锚点上的残差层；本目录仍是研究记录，参数化方案未进 App。
 
 ## 这个问题是什么
 
@@ -267,7 +268,7 @@ fret27 包络单调衰减（每 5ms peak 0.574→0.666→0.625→0.372→…→0
 
 ## 状态
 
-- 原型已冻结于 `final6`，未并入 App 工程；参数化方案未做听感验收。
+- 原型已冻结于 `final6`，v2.25 起已随 `ElectricPipa` App 发布在 44 个实测锚点上；参数化方案未做听感验收，未进 App。
 - 全部听感判断来自单一听者、无双盲 ABX——这是方法学的主要局限。
 - 84 个插值音无对应实测录音；我在拟合报告里明确写过 44 位置指标不可外推到其余 84 音。
 - 本工作作为论文方法学基础保存，论文尚未撰写。
