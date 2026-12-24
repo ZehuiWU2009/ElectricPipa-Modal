@@ -13,7 +13,9 @@
 
 The 2.0.0 modal kit (`modal-fitting/2.0.0/`, `clean.json`) covers all 128 positions of the instrument from 44 measured anchors plus 80 interpolations and 4 extrapolations. The `final6` attack layer (`attack-enhancement/`) restores the pick transient on those 44 anchors as a measured residual. Both are model-based: the sustained body is a sum of damped sinusoids.
 
-Since v2.26 the app offers an optional recorded voice that plays the real stage-3 take at the nearest recorded fret. This is a different signal path from the fitted kit and the residual layer, and it brought its own set of problems: device hum, wrong levelling, bad takes, and abrupt timbre steps at the boundaries between anchors. Versions v2.27 through v2.31 are the complete diagnostic and correction cycle for that recorded bank. The fitted kit and the attack layer were not modified in this cycle.
+Since v2.26 the app's 2.0 modal voice plays the real stage-3 take by default at the nearest of the 44 recorded frets, while the other 84 positions still use the fitted 2.0.0 recipe; the waveguide model remains the separate option in the sound picker. This recorded branch bypasses the `clean.json` oscillators and the `final6` residual layer at those anchors, but it is built directly on the earlier work: `Scripts/export_stage3_notes.py` levels every take against `MODEL_RMS`, the 44-anchor RMS table measured from `PipaKitSynth` at default velocity and masterGain, and the 44-anchor quality criteria established during the attack experiments govern take selection and neighbour substitution. In the app, the recorded player is attached inside `PipaKitSynth` and shares its render loop and master gain with the model. This branch brought its own set of problems: device hum, wrong levelling, bad takes, and abrupt timbre steps at the boundaries between anchors. Versions v2.27 through v2.31 are the complete diagnostic and correction cycle for that recorded bank. The fitted kit and the attack layer were not modified in this cycle.
+
+The attack-enhancement line is documented separately in [`../attack-enhancement/docs/method.md`](../attack-enhancement/docs/method.md). Chronologically it came before this work: it extracts a residual from the same stage-3 takes and overlays it on the 2.0.0 model output, and `final6` was frozen into the app at v2.25. The recorded voice followed at v2.26, playing cleaned takes directly with no oscillators and no residual overlay. The two therefore continue one line of work on the same 44 anchors of ZOOM0041–0046; at runtime the recorded take and the fitted note are chosen by position inside the same engine rather than cascaded.
 
 The practical goal was not to make the recorded voice sound "better" in the abstract, but to remove audible discontinuities without changing pitch, timing, perceived loudness, or the tail noise floor of the other 39 anchors.
 
@@ -112,11 +114,24 @@ The complete chain is reproducible from the stage-3 split files by running `pyth
 
 ---
 
+# ElectricPipa 实录音色的打磨：从原始 take 到无缝的 44 锚点录音库
+
+> 本文档英文在前、中文在后。
+> 为后续关于实测 Pipa 播放与锚点接缝音色连续性的论文准备的方法学记录。
+> 对象：ElectricPipa App 随包发布的 44 个阶段三实录锚点（ZOOM0041–0046，2026-12-16），对应 v2.27–v2.31（2026-12-22 至 2026-12-24）。
+> 录音、诊断、离线处理与试听均由我本人完成。本文记录判据、数值、被否方案与证据边界。
+
+> 仓库边界：[ElectricPipa-Recordings](https://github.com/ZehuiWU2009/ElectricPipa-Recordings) 提供阶段三切分文件，CC BY 4.0；[ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) 是随包发布这套 WAV 录音库、`Scripts/export_stage3_notes.py` 与 `Core/RecordedNotes/stage3-notes-manifest.json` 的 App 工程；[ElectricPipa-Modal](https://github.com/ZehuiWU2009/ElectricPipa-Modal) 保存拟合套件与方法记录。本目录只放方法记录：不含原始录音、不含 App 代码、不附带音频。
+
+---
+
 ## 1. 背景与范围
 
 2.0.0 模态套件（`modal-fitting/2.0.0/`，`clean.json`）由 44 个实测锚点、80 个插值与 4 个外推覆盖全部 128 个音位；`final6` 起音层（`attack-enhancement/`）以实测残差恢复这 44 个锚点的拨片瞬态。两者都属于模型合成：稳态是多路衰减正弦之和。
 
-自 v2.26 起，App 提供可选的实录音色，在最近的实测品位上播放 stage3 真琴录音。它走的是与模态套件、起音层不同的信号路径，也带来自己的问题：设备嗡声、电平校错、坏 take，以及锚点边界上的音色突变。v2.27 至 v2.31 就是这套实录音色完整的诊断与修正周期。这一轮没有改动拟合套件与起音层。
+自 v2.26 起，App 的 2.0 模态音色默认在最近的实测品位上播放 stage3 真琴录音，其余 84 个音位仍走 2.0.0 拟合配方，音色选择器里的另一项是波导模型。这条实录分支在这些锚点上不经过 `clean.json` 振荡器，也不叠加 `final6` 残差，但直接建立在前面的工作之上：`Scripts/export_stage3_notes.py` 用 `MODEL_RMS` 给每段录音校平，这张 44 锚点电平表实测自 `PipaKitSynth` 在默认力度与 masterGain 下的输出；起音实验阶段建立的 44 锚点质量判据则决定 take 选择与相邻锚点替代。在 App 内，实录播放器挂在 `PipaKitSynth` 里，与模型共用同一渲染循环和 masterGain。这条分支也带来自己的问题：设备嗡声、电平校错、坏 take，以及锚点边界上的音色突变。v2.27 至 v2.31 就是这套实录录音库完整的诊断与修正周期。这一轮没有改动拟合套件与起音层。
+
+起音增强那条线另见 [`../attack-enhancement/docs/method.md`](../attack-enhancement/docs/method.md)。它在时间上先于本文的工作：从同一批阶段三录音中提取残差，叠加回 2.0.0 模型输出，v2.25 把 `final6` 方案冻结进 App。实录音色随后在 v2.26 加入，直接播放清洗后的录音，不经振荡器，也不叠加残差。两者是在 ZOOM0041–0046 的同一批 44 锚点上先后承接的研究，运行时则在同一引擎内按音位择一发声，不级联。
 
 目标不是抽象地让实录"更好听"，而是在不改变音高、时序、音量感和其余 39 段尾噪的前提下，消除可听的接缝。
 
