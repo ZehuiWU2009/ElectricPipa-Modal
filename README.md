@@ -40,7 +40,7 @@ recorded-playback-refinement/       the 44-anchor recorded bank shipped by the a
 ```
 
 - **modal-fitting/1.x** — the first generation. Four open strings fitted from the November pilot, plus twelve recorded fretted long tails in 1.1.0. Uses recorded samples and experimental transposition; stereo.
-- **modal-fitting/2.0.0** — the second generation. 44 measured anchors, 80 interpolated and 4 extrapolated positions drive 128 real-time oscillators from a single ~3.5 MB `clean.json`. No audio files, no dependence on a recording bank; mono. This is the subject of the experiments below.
+- **modal-fitting/2.0.0** — the second generation. 44 measured anchors, 80 interpolated and 4 extrapolated positions drive 128 real-time oscillators from a single ~11 MB `clean.json`. No audio files, no dependence on a recording bank; mono. This is the subject of the experiments below.
 - **attack-enhancement/** — an offline post-processing chain that extracts the residual (recording minus sine reconstruction) from stage-3 takes, aligns its pitch and overlays it back onto the V2.0 output. The fixed-parameter prototype is `final6`; a 9 KB parameterised route is also evaluated. Includes the 44-note anchor-quality criteria, the parameterisation study and the negative results.
 - **recorded-playback-refinement/** — the path where real stage-3 takes are played directly in the app, at the nearest anchor between v2.28 and v2.31 and only at the 44 measured anchors from v2.32. Records the v2.27–v2.31 diagnosis and fixes (hum, sample-rate compensation, levelling, take selection, neighbour substitution and zero-phase harmonic seam unification), the rejected alternatives, the evidence limits, and §7's full 128-position comparison against the fitted voice that became the default at v2.34.
 
@@ -148,7 +148,7 @@ recorded-playback-refinement/      App 随包发布的 44 锚点实录音色
 ```
 
 - **modal-fitting/1.x** —— 第一代。四根空弦由 11 月试录拟合，1.1.0 增加十二组实录按弦长尾。使用实录样本与实验性移调；立体声。
-- **modal-fitting/2.0.0** —— 第二代。44 个实测锚点、80 个插值、4 个外推音位，由一个约 3.5 MB 的 `clean.json` 驱动 128 个实时振荡器。无音频文件、不依赖录音库；单声道。这是下面实验的研究对象。
+- **modal-fitting/2.0.0** —— 第二代。44 个实测锚点、80 个插值、4 个外推音位，由一个约 11 MB 的 `clean.json` 驱动 128 个实时振荡器。无音频文件、不依赖录音库；单声道。这是下面实验的研究对象。
 - **attack-enhancement/** —— 一条离线后处理链路：从阶段三录音提取"录音 − 正弦重建"的残差，经音高对齐后叠加回 V2.0 输出。固定参数的原型为 `final6`；另评估了一条 9 KB 的参数化路线。包含 44 音锚点质量判据、参数化研究与负面结果。
 - **recorded-playback-refinement/** —— App 内直接播放阶段三真琴录音的分支：v2.28 至 v2.31 取就近锚点，v2.32 起只在 44 个实测锚点播实录。记录 v2.27–v2.31 的诊断与修正（嗡声、采样率补偿、电平校平、take 选择、相邻锚点替代、零相位谐波接缝统一）、被否方案、证据边界，以及第 7 节与 v2.34 默认拟合音色的全 128 音位对照。
 

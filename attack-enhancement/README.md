@@ -23,8 +23,10 @@ app code, and not the raw recordings.
 This `attack-enhancement/` directory is one part of `ElectricPipa-Modal`. Its subject is the
 2.0.0 kit at `../modal-fitting/2.0.0/` and its `clean.json` parameter pack, fitted from the same
 stage-3 anchors. Since v2.25 (2026-12-20) the app ships the 2.0.0 `clean.json` together with the
-frozen `final6` layers on the 44 measured anchors; this directory stays the research record, and
-the parameterised route is not shipped.
+fixed-parameter `final6` layers, measured on the 44 anchors and since v2.33 interpolated onto all
+128 notes; since v2.34 the recorded switch is off by default so the fitted voice with its 128 attack
+layers is the default playback. This directory stays the research record, and the parameterised route
+is not shipped.
 
 ## The problem
 
@@ -36,7 +38,7 @@ resonance.
 This directory documents an **offline post-processing chain**: extract the residual
 (recording minus sine reconstruction) from the real takes, align its pitch, and overlay it
 back onto the V2.0 output to restore the attack transient and the tail resonance. The
-frozen prototype is labelled `final6`.
+fixed-parameter prototype is labelled `final6`.
 
 ## Key findings
 
@@ -92,7 +94,7 @@ scripts/                           prototype scripts (portable via config.py and
   (other make_final/analyze/verify/deliver files are iteration history;
    final2–final5 include rejected attempts, kept to trace the method's evolution)
 data/                              shipped intermediate data (gitignored when regenerated)
-  clean.json                       V2.0 parameter kit (10 MB)
+  clean.json                       V2.0 parameter kit (11 MB)
   transient/*.npy, meta*.json      extracted residuals and onset metadata
   all_notes/manifest.json          per-note f0 / fret / onset / tail metrics
 params/param_pack.json             9 KB parameter pack
@@ -139,12 +141,15 @@ matching SHA-256).
 
 ## Status
 
-- The prototype is frozen at `final6`, and since v2.25 the app ships it on the 44 measured
-  anchors. The parameterised variant has not passed listening review and is not shipped.
+- The prototype uses fixed parameters in `final6`, shipped in the app since v2.25 on the 44
+  measured anchors and extended to all 128 notes at v2.33 (44 measured plus 84 interpolated
+  residuals). Since v2.34 the recorded switch is off by default, so this 128-note fitted voice is
+  the default playback. The parameterised variant has not passed listening review and is not shipped.
 - All listening judgements come from a single listener, with no blind ABX test — the main
   methodological limitation.
-- The 84 interpolated notes have no recordings; my fitting report explicitly warns that
-  the 44-position metrics cannot be extrapolated to them.
+- The 84 interpolated notes have no recordings of their own; their `final6` residuals are
+  adjacent-anchor interpolations rather than measured residuals, and my fitting report
+  explicitly warns that the 44-position metrics cannot be extrapolated to them.
 - This work is saved as the methodological basis for a paper; the paper is not written.
 
 ---
@@ -161,13 +166,13 @@ matching SHA-256).
 
 | 仓库 | 定位 | 边界 |
 |---|---|---|
-| [ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) | iOS App、实时波导与模态内核、三维泼溅观琴页 | 自 v2.25（2026-12-20）起随 App 发布 2.0.0 的 `clean.json` 与本目录固定参数的 final6 残差层（44 个实测锚点）；参数化路线未进 App |
+| [ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) | iOS App、实时波导与模态内核、三维泼溅观琴页 | 自 v2.25（2026-12-20）起随 App 发布 2.0.0 的 `clean.json` 与本目录固定参数的 final6 残差层（44 个实测锚点），v2.33 起插值补齐到全部 128 个音位；v2.34 起按弦实录默认关闭，128 音位拟合音色加起音层成为默认发声；参数化路线未进 App |
 | [ElectricPipa-Recordings](https://github.com/ZehuiWU2009/ElectricPipa-Recordings) | 实测来源：265 个切分 wav、三个阶段，CC BY 4.0 | 本目录只用阶段三（ZOOM0041–0046，131 音 + 1 环境音）；不改动数据集 |
 | ElectricPipa-Modal（本仓库） | 两代拟合套件（1.x 与 2.0.0）加上这些起音实验——我用实测模态复现琵琶声的工作 | 只放研究产物；不含 App 代码、不含原始录音 |
 
 本 `attack-enhancement/` 目录是 `ElectricPipa-Modal` 的一部分，研究对象是 `../modal-fitting/2.0.0/`
 的 2.0.0 套件及其 `clean.json` 参数包，它同样由阶段三锚点拟合而来。
-`ElectricPipa` App 自 v2.25 起随包携带 2.0.0 的 `clean.json` 与 final6 在 44 个实测锚点上的残差层；本目录仍是研究记录，参数化方案未进 App。
+`ElectricPipa` App 自 v2.25 起随包携带 2.0.0 的 `clean.json` 与 final6 在 44 个实测锚点上的残差层，v2.33 起插值补齐到全部 128 个音位；v2.34 起按弦实录默认关闭，这套 128 音位拟合音色连同 128 条起音层成为默认发声。本目录仍是研究记录，参数化方案未进 App。
 
 ## 这个问题是什么
 
@@ -225,7 +230,7 @@ scripts/                           原型脚本（经 config.py 与环境变量�
   （其余 make_final/analyze/verify/deliver 为迭代过程脚本，
     final2–final5 含被否决的尝试，保留作为方法演化记录）
 data/                              随库中间数据（重新生成时按 gitignore 排除）
-  clean.json                       V2.0 参数包（10 MB）
+  clean.json                       V2.0 参数包（11 MB）
   transient/*.npy, meta*.json      提取的残差与 onset 元数据
   all_notes/manifest.json          每音 f0 / fret / onset / 尾音指标
 params/param_pack.json             9KB 参数包
@@ -268,7 +273,7 @@ fret27 包络单调衰减（每 5ms peak 0.574→0.666→0.625→0.372→…→0
 
 ## 状态
 
-- 原型参数已固定在 `final6`，v2.25 起已随 `ElectricPipa` App 发布在 44 个实测锚点上；参数化方案未做听感验收，未进 App。
+- 原型参数已固定在 `final6`，v2.25 起随 `ElectricPipa` App 发布在 44 个实测锚点上，v2.33 起插值补齐到全部 128 个音位（44 条实测 + 84 条相邻锚点插值）；v2.34 起按弦实录默认关闭，这套 128 音位拟合音色连同 128 条起音层成为默认发声。参数化方案未做听感验收，未进 App。
 - 全部听感判断来自单一听者、无双盲 ABX——这是方法学的主要局限。
-- 84 个插值音无对应实测录音；我在拟合报告里明确写过 44 位置指标不可外推到其余 84 音。
+- 84 个插值音无对应实测录音，它们的 final6 残差也来自相邻锚点插值而非本音位实测；我在拟合报告里明确写过 44 位置指标不可外推到其余 84 音。
 - 本工作作为论文方法学基础保存，论文尚未撰写。
