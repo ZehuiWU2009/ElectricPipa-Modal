@@ -37,7 +37,6 @@ attack-enhancement/                attack enhancement built on the 2.0.0 kit
   audio/                           shipped listening comparisons (10 wav)
 recorded-playback-refinement/       the 44-anchor recorded bank shipped by the app
   method.md                        v2.27–v2.31 diagnosis, criteria, corrections, negative results and the §7 full-range v2.31/v2.34 comparison
-docs/                              playback-paths-en.svg / playback-paths-zh.svg
 ```
 
 - **modal-fitting/1.x** — the first generation. Four open strings fitted from the November pilot, plus twelve recorded fretted long tails in 1.1.0. Uses recorded samples and experimental transposition; stereo.
@@ -51,9 +50,53 @@ docs/                              playback-paths-en.svg / playback-paths-zh.svg
 
 Inside `PipaKitSynth`, the recorded player and the fitted model share one render loop and one master gain. Since v2.34 the recorded switch is off by default, so all 128 positions play the fitted voice with its `final6` layer, which is measured on the 44 anchors and interpolated on the other 84. With the switch on, the 44 measured anchors play their cleaned takes and the other 84 positions play their own fitted 2.0.0 recipe plus the interpolated `final6` layer; if the recordings have not finished loading, the fitted voice answers. The choice was checked on both complete 128-position paths rendered through the real Swift kernels: nearest-anchor extrapolation stretches 84 positions by 5.61% median up to 12.25% and raises the harmonic-shape distance between adjacent frets to 0.422 median at the 40 anchor switches, while the fitted voice keeps all 124 adjacent pairs at 0.141 median and 0.330 p95, with 0 ms onset latency and 0.01 cents median pitch error. The waveguide model is the other option in the sound picker. Recorded and fitted notes are chosen by position inside the same engine rather than cascaded. The v2.27–v2.31 work did not change the fitted kit or the attack layer. Full diagnostics and the metric table: `recorded-playback-refinement/method.md` §7; attack experiments: `attack-enhancement/docs/method.md`.
 
-![Two playback paths and their shared foundation](docs/playback-paths-en.svg)
+### Playback paths and shared foundation
 
-The Chinese-labelled version of this diagram is in [`docs/playback-paths-zh.svg`](docs/playback-paths-zh.svg).
+Both voices draw on the same stage-3 recordings and the same engine loop. At runtime they are alternatives selected by position inside `PipaKitSynth`, not cascaded stages.
+
+```mermaid
+flowchart TB
+    subgraph SHARED ["Shared foundation"]
+        SRC["stage3 recordings ZOOM0041–0046<br/>4 strings × 11 frets = 44 measured anchors"]
+        CAL["MODEL_RMS per-anchor level table<br/>44-anchor quality criteria"]
+        ENG["PipaKitSynth render loop<br/>sympathetic resonators · masterGain = 0.5<br/>AVAudioSourceNode → 48 kHz output"]
+    end
+    subgraph A ["A · Recorded takes + nearest-anchor extrapolation (v2.31, switch on)"]
+        A1["export_stage3_notes.py<br/>high-pass, levelling, take swap, seam unification"]
+        A2["44 cleaned WAV files<br/>11 frets × 4 strings, bundled"]
+        A3["nearestFret + pitch stretch<br/>128 positions take the nearest anchor"]
+        A4["PipaRecordedPlayer<br/>Catmull-Rom, 8 voices"]
+    end
+    subgraph B ["B · Fitted modes + final6 attack (v2.33 / v2.34 default)"]
+        B1["modal-fitting/2.0.0<br/>clean.json, 128 positions"]
+        B2["final6 measured residuals<br/>take − sine reconstruction, 44 anchors"]
+        B3["extend_attack_layer_128.py<br/>84 interpolated → 128 layers"]
+        B4["PipaKitVoice per note<br/>17–30 sines + attack residual"]
+    end
+    SRC --> A1
+    SRC --> B1
+    SRC --> B2
+    CAL --> A1
+    CAL --> B2
+    A1 --> A2
+    A2 --> A3
+    A3 --> A4
+    B1 --> B4
+    B2 --> B3
+    B3 --> B4
+    A4 -->|"A active: B silent"| ENG
+    B4 -->|"B active: A silent"| ENG
+```
+
+| Path | Stage | Key file |
+| --- | --- | --- |
+| A | Offline cleaning and levelling | `Scripts/export_stage3_notes.py` in ElectricPipa |
+| A | Bundled takes | `Core/RecordedNotes/` and `stage3-notes-manifest.json` |
+| A | Runtime playback | `Core/PipaRecordedNotes.swift`, `Core/PipaRecordedPlayer.swift` |
+| B | Fitted mode pack | `modal-fitting/2.0.0/` here, `Core/KitResources/clean.json` in ElectricPipa |
+| B | Measured and interpolated attack layers | `attack-enhancement/` here, `Core/KitResources/attack.json` and `attack-residuals.bin` |
+| B | Runtime synthesis | `Core/PipaKitVoice.swift`, `Core/PipaKitSynth.swift` |
+| Shared | Render loop, sympathetic resonators, master gain | `Core/PipaKitSynth.swift` |
 
 ## Reproduction and resource notes
 
@@ -102,7 +145,6 @@ attack-enhancement/                基于 2.0.0 套件的起音增强
   audio/                           随库发布的试听对比（10 个 wav）
 recorded-playback-refinement/      App 随包发布的 44 锚点实录音色
   method.md                        v2.27–v2.31 的诊断、判据、修正、负面结果，以及第 7 节 v2.31/v2.34 全音域对照
-docs/                             英中双语发音路径流程图
 ```
 
 - **modal-fitting/1.x** —— 第一代。四根空弦由 11 月试录拟合，1.1.0 增加十二组实录按弦长尾。使用实录样本与实验性移调；立体声。
@@ -116,9 +158,53 @@ docs/                             英中双语发音路径流程图
 
 运行时，实录播放器与拟合模型挂在 `PipaKitSynth` 的同一渲染循环和 masterGain 内：自 v2.34 起「按弦用实测录音」默认关闭，全部 128 个音位走拟合音色与 `final6` 层，其中 44 个为实测残差、84 个为相邻锚点插值。打开开关时，44 个实测锚点播清洗后的录音，其余 84 个音位播各自的 2.0.0 拟合配方并叠加插值得到的 `final6` 起音层；录音尚未读完时仍由拟合音色作答。用真实 Swift 内核把两条完整 128 音位路径都渲染出来比较：就近锚点外推把 84 个音位拉伸了中位 5.61%、最大 12.25%，40 处换锚点的相邻品位谐波形状距离中位 0.422；拟合音色在全部 124 对相邻品位上是中位 0.141、p95 0.330，起音延迟 0 ms、音高误差中位 0.01 音分。音色选择器里的另一项是波导模型。实录与拟合按音位择一，并不级联。v2.27–v2.31 的工作没有改动拟合套件与起音层。完整诊断与指标表见 `recorded-playback-refinement/method.md` 第 7 节，起音实验见 `attack-enhancement/docs/method.md`。
 
-![两条发音路径与共用底座](docs/playback-paths-zh.svg)
+### 两条发音路径与共用底座
 
-英文标注版见 [`docs/playback-paths-en.svg`](docs/playback-paths-en.svg)。
+两条路径取自同一批阶段三录音，挂在同一个引擎渲染循环里。运行时按音位择一发声，不是级联。
+
+```mermaid
+flowchart TB
+    subgraph SHARED ["共用底座"]
+        SRC["阶段三录音 ZOOM0041–0046<br/>4 弦 × 11 品位 = 44 个实测锚点"]
+        CAL["MODEL_RMS 逐锚点电平表<br/>44 锚点质量判据"]
+        ENG["PipaKitSynth 渲染循环<br/>同情共振器 · masterGain = 0.5<br/>AVAudioSourceNode → 48 kHz 输出"]
+    end
+    subgraph A ["A · 实录 + 就近外推（v2.31，开关开）"]
+        A1["export_stage3_notes.py<br/>高通、校平、换 take、接缝统一"]
+        A2["44 段清洗 WAV<br/>11 品位 × 4 弦，随包"]
+        A3["nearestFret + 音高拉伸<br/>128 音位取最近锚点"]
+        A4["PipaRecordedPlayer<br/>Catmull-Rom，8 复音"]
+    end
+    subgraph B ["B · 拟合 + final6（v2.33 / v2.34 默认）"]
+        B1["modal-fitting/2.0.0<br/>clean.json，128 音位"]
+        B2["final6 实测残差<br/>录音 − 正弦重建，44 锚点"]
+        B3["extend_attack_layer_128.py<br/>84 条插值补齐 128 条"]
+        B4["PipaKitVoice 每音位<br/>17–30 路正弦 + 起音残差"]
+    end
+    SRC --> A1
+    SRC --> B1
+    SRC --> B2
+    CAL --> A1
+    CAL --> B2
+    A1 --> A2
+    A2 --> A3
+    A3 --> A4
+    B1 --> B4
+    B2 --> B3
+    B3 --> B4
+    A4 -->|"A 生效：B 不响"| ENG
+    B4 -->|"B 生效：A 不响"| ENG
+```
+
+| 路径 | 阶段 | 关键文件 |
+| --- | --- | --- |
+| A | 离线清洗与校平 | ElectricPipa 的 `Scripts/export_stage3_notes.py` |
+| A | 随包录音 | `Core/RecordedNotes/` 与 `stage3-notes-manifest.json` |
+| A | 运行时播放 | `Core/PipaRecordedNotes.swift`、`Core/PipaRecordedPlayer.swift` |
+| B | 拟合模态参数包 | 本库 `modal-fitting/2.0.0/`，ElectricPipa 的 `Core/KitResources/clean.json` |
+| B | 实测与插值起音层 | 本库 `attack-enhancement/`，ElectricPipa 的 `Core/KitResources/attack.json` 与 `attack-residuals.bin` |
+| B | 运行时合成 | `Core/PipaKitVoice.swift`、`Core/PipaKitSynth.swift` |
+| 共用 | 渲染循环、同情共振器、masterGain | `Core/PipaKitSynth.swift` |
 
 ## 复现与资源说明
 
