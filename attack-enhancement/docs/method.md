@@ -3,7 +3,7 @@
 > This document is in English first, then Chinese.
 > Methodological record for the forthcoming paper *Attack Enhancement for Plucked-String Synthesis from Measured Residuals*.
 > Subject: ElectricPipaKit 2.0 (sinusoidal modal synthesis) vs stage-3 recordings (ZOOM0041–0046).
-> Status: local prototype, parameters frozen in `batch_all.py` / `render_v20_all.swift`, not merged into the app.
+> Status: the fixed-parameter `final6` prototype is parameterised in `batch_all.py` / `render_v20_all.swift` and shipped in the app since v2.25; the 9 KB parameterised route is an unreleased local experiment.
 > I fitted V2.0 myself and describe it here from my own `ElectricPipaKit-Fitting-Report-20261219.md` and the 14 fitting scripts I wrote (`ElectricPipaKit-2.0.0-FitScripts/`, including `Fitting-Methods.md`). My reproduction script `reproduce.py` runs locally: 128/128 byte-identical, SHA-256 18d42c83….
 
 > Repository boundaries: [ElectricPipa-Recordings](https://github.com/ZehuiWU2009/ElectricPipa-Recordings) supplies stage 3 (ZOOM0041–0046); [ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) is the app whose shipped engine is **not** this prototype and is not modified here. This `attack-enhancement/` directory is one part of `ElectricPipa-Modal`; its subject is the 2.0.0 kit at `../modal-fitting/2.0.0/`, not the app's current voice.
@@ -407,6 +407,23 @@ python3 scripts/score_trio.py           # -> scoring table, comparable to my rep
 
 Shipped in `data/`: `clean.json`, `transient/*.npy`, `transient/meta*.json`, `all_notes/manifest.json`. Generated audio (v20_all, final6, param_trio, ...) is not committed. Output format: each comparison file is 6.25 s = 3 s recording + 0.25 s silence + 3 s final6, 48 kHz/24 bit/stereo; three-way files are 9.5 s with three segments.
 
+## 8. Extending final6 to all 128 notes (app v2.33, 2026-12-24)
+
+**Problem.** From app v2.32 the 2.0 modal voice plays cleaned stage-3 takes at the 44 measured anchors and its own fitted 2.0.0 recipe at the other 84 positions. Section 1 above established that V2.0 is a sum of sinusoidal modes with no broadband pick transient, so the 84 positions had no attack at all while the 44 anchors carried the fixed-parameter `final6` residual. The app's default 44+84 split therefore crossed an attack boundary at every anchor.
+
+**Method.** Rather than the unreleased parameterised route of §0.7, this extension interpolates the measured residuals themselves. `ElectricPipa/Scripts/extend_attack_layer_128.py` keeps the 44 measured layers byte-identical and fills each unmeasured fret f on a string from the two adjacent measured anchors L < f < R, whose spacing is at most five semitones:
+
+1. Decode both anchor residuals from Int16 into the raw 2.0.0 voice domain by multiplying by `scale`.
+2. Resample each to the target pitch with `ratio = target_hz / anchor_hz`, using the same linear interpolation as `export_attack_layer.py`, and pad or truncate to 144000 frames.
+3. Normalise each shifted waveform to unit peak and mix by semitone distance `alpha = (f - L) / (R - L)`.
+4. Scale the mixture to the final6 calibration `K * 1.6 * r_steady(f) / NORM_RMS` times the linearly interpolated anchor peak factor, where `r_steady(f)` is the 0.4–0.8 s RMS of the fitted 2.0.0 note at fret f. Quantise back to Int16 with its own `scale`.
+
+The five near-noise-floor anchors already use donor residuals from `clean_substitute.py`, so no bad source recording enters the interpolation. The original 44-anchor pack also had pin31 as its highest anchor while the recorded bank ends at fret 30, leaving the four fret-30 notes without a residual; the 128-entry expansion covers them as well.
+
+**Verification.** All 128 notes load with a non-nil attack layer. On the real engine the 44 measured anchors render sample-for-sample identically to the v2.32 pack, with maximum difference 0.0 across 105600 float samples, confirming the interpolation did not disturb any measured layer. Over the 84 interpolated positions the mixed unit peak stays in 0.419–1.000, so the two shifted waveforms never cancel each other out, and the largest total mix peak is 0.9696 with no clipping. The median first-15 ms attack/steady ratio is 20.0 dB on the interpolated positions against 20.2 dB on the 44 anchors, and the median residual-to-V2.0 first-15 ms ratio is −9.0 dB against −6.4 dB. A five-note before/after listening comparison rendered by the real engine is shipped as `final6_84_interp_compare.wav` in the app workspace outputs. At app v2.34 the recorded switch was turned off by default, so this 128-note fitted voice with its 128-entry `final6` layer became the app's default playback; the 44 cleaned takes remain bundled as an optional A/B switch. The full-range comparison against the earlier recorded-extrapolation voice is in `../../recorded-playback-refinement/method.md` §7.
+
+**Evidence limits.** The 84 interpolated residuals are derived from adjacent anchors, not independently recorded on those notes, so the 44-position fitting metrics of §4 are still not claimed for them. Acceptance of the new attack layer is by a single listener without blind ABX, the same limitation as §6. The parameterised route remains an unreleased experiment. Reproduction: run `Scripts/export_attack_layer.py` followed by `Scripts/extend_attack_layer_128.py` inside `ElectricPipa`.
+
 ---
 
 # 从实测录音提取「音高对齐瞬态 + 时变共鸣层」的起音调节链路
@@ -414,7 +431,7 @@ Shipped in `data/`: `clean.json`, `transient/*.npy`, `transient/meta*.json`, `al
 > 本文件英文在前、中文在后。
 > 方法学记录，供后续论文《基于实测残差的拨弦乐器合成起音增强》使用。
 > 对象：ElectricPipaKit 2.0（正弦模态合成）vs stage-3 实测录音（ZOOM0041–0046）。
-> 状态：本地原型，参数已冻结于 `batch_all.py` / `render_v20_all.swift`，未并入工程。
+> 状态：固定参数的 `final6` 原型参数写于 `batch_all.py` / `render_v20_all.swift`，自 v2.25 起进入 App；9 KB 参数化路线是未发布的本地实验。
 > V2.0 是我自己拟合的，这里按我自己写的 `ElectricPipaKit-Fitting-Report-20261219.md`
 > 与 14 份拟合脚本（`ElectricPipaKit-2.0.0-FitScripts/`，含 `Fitting-Methods.md`）来描述；
 > 我的复现脚本 `reproduce.py` 已本地跑通：128/128 逐字节一致，SHA-256 18d42c83…。
@@ -994,3 +1011,20 @@ python3 scripts/score_trio.py          # -> 打分表，可比我报告 6.2 节
 随库自带中间数据：`data/clean.json`、`data/transient/*.npy`、`data/transient/meta*.json`、`data/all_notes/manifest.json`。生成的音频（v20_all、final6、param_trio 等）不入库。
 
 输出格式：每文件 6.25s = 3s 录音 + 0.25s 静音 + 3s final6，48kHz/24bit/stereo。
+
+## 8. 把 final6 扩展到 128 个音位（App v2.33，2026-12-24）
+
+**问题**。App 自 v2.32 起，2.0 模态音色在 44 个实测锚点播放清洗后的阶段三录音，其余 84 个音位走各自的 2.0.0 拟合配方。但本文 §1 已经查明，V2.0 是正弦模态之和，自身没有宽带拨片起音；固定参数的 `final6` 残差当时又只存在于 44 个锚点。于是默认的 44+84 方案在每个锚点边界上都会跨过一道起音断层：一边有起音，一边完全没有。
+
+**方法**。这一轮没有采用 §0.7 那条未发布的参数化路线，而是直接插值实测残差。`ElectricPipa/Scripts/extend_attack_layer_128.py` 保持 44 条实测残差逐字节不变，对每根弦上未实测的品位 f，取同弦左右相邻两个实测锚点 L < f < R，两者相距最多五个半音：
+
+1. 按 `scale` 把两条锚点残差从 Int16 解回 2.0.0 原始声部域。
+2. 按 `ratio = target_hz / anchor_hz` 重采样到目标音高，沿用 `export_attack_layer.py` 的线性插值，再补零或截断到 144000 帧。
+3. 各自归一到单位峰值，按半音距离 `alpha = (f - L) / (R - L)` 混合。
+4. 按 final6 的标定 `K * 1.6 * r_steady(f) / NORM_RMS` 乘以两个锚点峰值系数的线性插值定标，其中 `r_steady(f)` 是该音位 2.0.0 拟合音在 0.4–0.8 s 的 RMS，最后用各自的 `scale` 量化回 Int16。
+
+五个稳态贴近底噪的锚点本来就借用了 `clean_substitute.py` 的健康邻居残差，因此插值不会引入坏录音。原先 44 锚点包的最高锚点是 pin31，而实录库最高只到 fret 30，四个 fret 30 音位因此没有残差；128 条目扩展一并把它们补齐。
+
+**验证**。128 个音位全部加载到非空起音层。真实引擎上，44 个实测锚点的渲染结果与 v2.32 逐样本完全一致，105600 个浮点样本最大差 0.0，说明插值没有扰动任何一层实测残差。84 个插值音位的混合单位峰值落在 0.419–1.000，两条重采样波形没有互相抵消；总混合峰值最大 0.9696，没有削波。前 15 ms 起音与稳态之比的中位数在插值音位上是 20.0 dB，在 44 锚点上是 20.2 dB；残差相对 V2.0 前 15 ms 之比的中位数分别是 −9.0 dB 与 −6.4 dB。用真实引擎渲染的五音改前改后对照为工程输出目录下的 `final6_84_interp_compare.wav`。App v2.34 把按弦实录开关默认关掉之后，这套 128 音位拟合音色连同 128 条 `final6` 起音层成为默认发声，44 段清洗实录留作可选的 A/B 对比；它与更早的实录外推音色之间的全音域对照见 `../../recorded-playback-refinement/method.md` 第 7 节。
+
+**证据边界**。84 条插值残差来自相邻锚点，不是本音位独立实测，因此 §4 的 44 位置拟合指标仍不外推到它们。新起音层的听感验收同样只有单一听者、没有盲 ABX，与 §6 的局限一致。参数化路线仍是未发布实验。复现方式：在 `ElectricPipa` 内依次运行 `Scripts/export_attack_layer.py` 与 `Scripts/extend_attack_layer_128.py`。

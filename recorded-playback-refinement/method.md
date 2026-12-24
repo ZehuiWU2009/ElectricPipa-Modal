@@ -2,7 +2,7 @@
 
 > This document is in English first, then Chinese.
 > Methodological record for the forthcoming paper on measured Pipa playback and anchor-seam timbre continuity.
-> Subject: the 44 stage-3 recorded anchors (ZOOM0041–0046, 2026-12-16) as shipped by the ElectricPipa app, v2.27–v2.31 (2026-12-22 to 2026-12-24).
+> Subject: the 44 stage-3 recorded anchors (ZOOM0041–0046, 2026-12-16) as shipped by the ElectricPipa app, v2.27–v2.31 (2026-12-22 to 2026-12-24), with the v2.32–v2.34 full-range comparison in §7.
 > I performed the recording, diagnosis, offline processing and listening myself. This document records the criteria, the numbers, the rejected alternatives and the limits of the evidence.
 
 > Repository boundaries: [ElectricPipa-Recordings](https://github.com/ZehuiWU2009/ElectricPipa-Recordings) supplies the stage-3 split files, CC BY 4.0; [ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) is the app that ships the exported WAV bank, `Scripts/export_stage3_notes.py` and `Core/RecordedNotes/stage3-notes-manifest.json`; [ElectricPipa-Modal](https://github.com/ZehuiWU2009/ElectricPipa-Modal) holds the fitted kits and the method records. This directory is a method record only: no raw recordings, no app code, no audio shipped.
@@ -13,9 +13,9 @@
 
 The 2.0.0 modal kit (`modal-fitting/2.0.0/`, `clean.json`) covers all 128 positions of the instrument from 44 measured anchors plus 80 interpolations and 4 extrapolations. The `final6` attack layer (`attack-enhancement/`) restores the pick transient on those 44 anchors as a measured residual. Both are model-based: the sustained body is a sum of damped sinusoids.
 
-Since v2.26 the app's 2.0 modal voice plays the real stage-3 take by default at the nearest of the 44 recorded frets, while the other 84 positions still use the fitted 2.0.0 recipe; the waveguide model remains the separate option in the sound picker. This recorded branch bypasses the `clean.json` oscillators and the `final6` residual layer at those anchors, but it is built directly on the earlier work: `Scripts/export_stage3_notes.py` levels every take against `MODEL_RMS`, the 44-anchor RMS table measured from `PipaKitSynth` at default velocity and masterGain, and the 44-anchor quality criteria established during the attack experiments govern take selection and neighbour substitution. In the app, the recorded player is attached inside `PipaKitSynth` and shares its render loop and master gain with the model. This branch brought its own set of problems: device hum, wrong levelling, bad takes, and abrupt timbre steps at the boundaries between anchors. Versions v2.27 through v2.31 are the complete diagnostic and correction cycle for that recorded bank. The fitted kit and the attack layer were not modified in this cycle.
+From v2.26 to v2.33 the app's 2.0 modal voice played cleaned takes by default, with positions outside the recorded bank using their own fitted 2.0.0 recipe; the waveguide model remains the separate option in the sound picker. Between v2.28 and v2.31 the app played the nearest take at every fret, v2.32 restored recorded playback to the 44 anchors only, and v2.34 turned the recorded switch off by default so all 128 positions share the fitted voice with the 128-entry `final6` layer. At those anchors `PipaKitSynth.pluck` returns before the oscillator voice, so neither the `clean.json` oscillators nor the `final6` residual sound there while the recorded setting is on. The other 84 positions play their fitted 2.0.0 recipe with an interpolated `final6` attack layer added at app v2.33, and when the recorded switch is off all 128 positions play the fitted voice with its `final6` layer, measured on 44 anchors and interpolated on the other 84. The recorded branch is nevertheless built directly on the earlier work: `Scripts/export_stage3_notes.py` levels every take against `MODEL_RMS`, the 44-anchor RMS table measured from `PipaKitSynth` at default velocity and masterGain, and the 44-anchor quality criteria established during the attack experiments govern take selection and neighbour substitution. In the app, the recorded player is attached inside `PipaKitSynth` and shares its render loop and master gain with the model. This branch brought its own set of problems: device hum, wrong levelling, bad takes, and abrupt timbre steps at the boundaries between anchors. Versions v2.27 through v2.31 are the complete diagnostic and correction cycle for that recorded bank. The fitted kit and the attack layer were not modified in this cycle.
 
-The attack-enhancement line is documented separately in [`../attack-enhancement/docs/method.md`](../attack-enhancement/docs/method.md). Chronologically it came before this work: it extracts a residual from the same stage-3 takes and overlays it on the 2.0.0 model output, and `final6` was frozen into the app at v2.25. The recorded voice followed at v2.26, playing cleaned takes directly with no oscillators and no residual overlay. The two therefore continue one line of work on the same 44 anchors of ZOOM0041–0046; at runtime the recorded take and the fitted note are chosen by position inside the same engine rather than cascaded.
+The attack-enhancement line is documented separately in [`../attack-enhancement/docs/method.md`](../attack-enhancement/docs/method.md). Chronologically it came before this work: it extracts a residual from the same stage-3 takes and overlays it on the 2.0.0 model output, and the fixed-parameter `final6` layers shipped in the app at v2.25. The recorded voice followed at v2.26, playing cleaned takes directly with no oscillators and no residual overlay. The two therefore continue one line of work on the same 44 anchors of ZOOM0041–0046; at runtime the recorded take and the fitted note are chosen by position inside the same engine rather than cascaded.
 
 The practical goal was not to make the recorded voice sound "better" in the abstract, but to remove audible discontinuities without changing pitch, timing, perceived loudness, or the tail noise floor of the other 39 anchors.
 
@@ -34,7 +34,7 @@ Stage 3 (ZOOM0041–0046, recorded 2026-12-16) contains 11 frets × 4 strings ×
 
 A recording pin number is `fret - 6`, so the listening pins 7–8 and 10–11 on the first string map to anchor transitions `f12 → f15` and `f15 → f18`.
 
-**Playback.** `PipaKitSynth.nearestFret(for:)` picks the nearest of the 11 anchors, at most two semitones away, and `recordedPitchRatio` applies a small playback-rate correction to land on the app's nominal pitch. `PipaRecordedPlayer` advances its read head by `48000 / outputSampleRate` so a 44.1 kHz audio session does not transpose the recording.
+**Playback.** `PipaKitSynth.pluck` enters the recorded player only when `clampedFret` is one of the 11 anchors on that string; the other 84 positions fall through to their own fitted 2.0.0 recipe plus the interpolated `final6` attack layer added at v2.33. `recordedPitchRatio` applies a small playback-rate correction to land on the app's nominal pitch, and `PipaRecordedPlayer` advances its read head by `48000 / outputSampleRate` so a 44.1 kHz audio session does not transpose the recording.
 
 ## 3. Offline export chain
 
@@ -110,7 +110,27 @@ These were tried and deliberately not shipped, and are kept here so the final ch
 
 The complete chain is reproducible from the stage-3 split files by running `python3 Scripts/export_stage3_notes.py` in the ElectricPipa project. `TAKE_OVERRIDES`, `ANCHOR_SUBSTITUTES` and `S1_UNIFY` in that script hold the frozen choices; `Core/RecordedNotes/stage3-notes-manifest.json` records the source take, substitution ratio, pitch, level, noise and rumble for every file. The listening comparison that led to the v2.31 choice is `s1_pin7_11_timbre_unify_compare.wav` in the local output folder (baseline / take-swap / unified, each playing pins 6–13).
 
-**Limits.** All listening judgements come from a single listener, with no blind ABX test and no listening panel; the harmonic, decay and noise numbers are objective but the acceptance threshold is subjective. The 44 anchors cover only 11 of the 32 frets per string; the other 84 positions of the 2.0.0 modal kit have no recordings of their own, and results on these anchors cannot be extrapolated to them. The recorded voice and the fitted modal kit still differ in sympathetic resonance, because the engine's sympathetic resonators sit at the open-string frequencies. The harmonic equalisation is applied offline to three specific recordings, not to the synthesis model, so it is a signal-preparation step rather than a physical modelling result.
+**Limits.** All listening judgements come from a single listener, with no blind ABX test and no listening panel; the harmonic, decay and noise numbers are objective but the acceptance threshold is subjective. The 44 anchors cover only 11 of the 32 frets per string; the other 84 positions of the 2.0.0 modal kit have no recordings of their own, and results on these anchors cannot be extrapolated to them. Their `final6` attack layers since v2.33 are adjacent-anchor interpolations, not measured residuals. The recorded voice and the fitted modal kit still differ in sympathetic resonance, because the engine's sympathetic resonators sit at the open-string frequencies. The harmonic equalisation is applied offline to three specific recordings, not to the synthesis model, so it is a signal-preparation step rather than a physical modelling result.
+
+## 7. Full-range comparison: v2.31 extrapolated takes vs the v2.32/v2.33 fitted voice
+
+At app v2.34 the recorded switch was turned off by default. To compare the two complete 128-position voices rather than only the 44 anchors, both were rendered through the real Swift kernels at 48 kHz, 0.85 velocity, neutral brightness and pluck position, 2.0 s per note with 80 ms of damping and flush between strikes. Voice A is the v2.31 `PipaKitSynth` with `PipaRecordedNotes.nearestFret(for:)` restored and the recorded switch on; voice B is the current `PipaKitSynth` with the recorded switch off, that is `clean.json` plus the 128-entry `final6` layer. Both include the same sympathetic resonators and `masterGain = 0.5`. The listening files are `v231_vs_v232_128notes_compare.wav` (A then B, all 128 positions in string order s4 to s1) and `v231_vs_v232_seams_compare.wav` (18 notes around the s4 and s1 anchor seams).
+
+| Metric over 128 positions | A · v2.31 recorded + extrapolation | B · v2.32/v2.33 fitted + final6 |
+|---|---|---|
+| Pitch error vs nominal, harmonic-weighted median (cents) | −4.00 (p95 1.15, range −22.0 to 10.0) | 0.01 (p95 7.88, range −8.3 to 10.3) |
+| Level 0.05–0.55 s (dBFS), median / spread | −35.03 / 8.51 dB | −33.29 / 11.47 dB |
+| Peak (dBFS), median / max | −17.99 / −13.28 | −13.93 / −7.70 |
+| Decay 0.35–0.55 → 0.9–1.9 s (dB), median | 7.73 | 9.70 |
+| Onset latency (ms), median / max | 26.86 / 50.06 | 0.00 / 0.81 |
+| Best 15 ms transient / steady (dB), median | 9.03 | 11.71 |
+| 2–10 kHz tail at 1.4–1.9 s (dBFS), median | −102.98 | −96.36 |
+| 20–100 Hz rumble at 0.05–0.55 s (dBFS), median | −65.63 | −45.40 |
+| Harmonic-shape distance, adjacent frets, median / p95 / max | 0.037 / 0.552 / 0.854 | 0.141 / 0.330 / 0.607 |
+| Level step between adjacent frets, median / p95 / max (dB) | 0.24 / 2.74 / 4.37 | 0.61 / 2.55 / 6.02 |
+| Decay step between adjacent frets, median / p95 / max (dB) | 0.46 / 6.25 / 10.47 | 0.64 / 3.81 / 7.19 |
+
+Two results drive the choice of B. First, the seam distribution: under A, 84 of the 124 adjacent-fret pairs share one source anchor and have a median harmonic-shape distance of 0.029, but the 40 pairs that cross an anchor switch jump to 0.422 median, 0.754 p95 and 0.854 max. Under B the 124 pairs sit at 0.141 median and 0.330 p95 with no cliff; the mean distance is nearly the same (0.187 vs 0.167) but the worst-case step is much smaller. Second, timing and pitch: A stretches 84 positions by a median 5.61% and up to 12.25%, which pulls the harmonic-set pitch 4.00 cents flat on average and carries a 50 ms pre-roll into every strike; B starts at 0 ms and lands on nominal pitch. Against the cleaned stage-3 reference at the 44 anchors, high-passed at 200 Hz to remove the shared open-string sympathetic bed, A's harmonic-shape distance is 0.006 median and B's is 0.214, and A's attack ratio error is 0.04 dB against B's 2.85 dB. B's costs are a 1.7 dB higher median level, a 3.3 dB wider level spread across the 128 positions, a 20 dB higher 20–100 Hz rumble bed and a 0.214 median harmonic-shape distance to the real instrument at the anchors. None of these is a blind listening test; they are the objective criteria behind the single-listener decision.
 
 ---
 
@@ -118,7 +138,7 @@ The complete chain is reproducible from the stage-3 split files by running `pyth
 
 > 本文档英文在前、中文在后。
 > 为后续关于实测 Pipa 播放与锚点接缝音色连续性的论文准备的方法学记录。
-> 对象：ElectricPipa App 随包发布的 44 个阶段三实录锚点（ZOOM0041–0046，2026-12-16），对应 v2.27–v2.31（2026-12-22 至 2026-12-24）。
+> 对象：ElectricPipa App 随包发布的 44 个阶段三实录锚点（ZOOM0041–0046，2026-12-16），对应 v2.27–v2.31（2026-12-22 至 2026-12-24），第 7 节另附 v2.32–v2.34 的全音域对照。
 > 录音、诊断、离线处理与试听均由我本人完成。本文记录判据、数值、被否方案与证据边界。
 
 > 仓库边界：[ElectricPipa-Recordings](https://github.com/ZehuiWU2009/ElectricPipa-Recordings) 提供阶段三切分文件，CC BY 4.0；[ElectricPipa](https://github.com/ZehuiWU2009/ElectricPipa) 是随包发布这套 WAV 录音库、`Scripts/export_stage3_notes.py` 与 `Core/RecordedNotes/stage3-notes-manifest.json` 的 App 工程；[ElectricPipa-Modal](https://github.com/ZehuiWU2009/ElectricPipa-Modal) 保存拟合套件与方法记录。本目录只放方法记录：不含原始录音、不含 App 代码、不附带音频。
@@ -129,9 +149,9 @@ The complete chain is reproducible from the stage-3 split files by running `pyth
 
 2.0.0 模态套件（`modal-fitting/2.0.0/`，`clean.json`）由 44 个实测锚点、80 个插值与 4 个外推覆盖全部 128 个音位；`final6` 起音层（`attack-enhancement/`）以实测残差恢复这 44 个锚点的拨片瞬态。两者都属于模型合成：稳态是多路衰减正弦之和。
 
-自 v2.26 起，App 的 2.0 模态音色默认在最近的实测品位上播放 stage3 真琴录音，其余 84 个音位仍走 2.0.0 拟合配方，音色选择器里的另一项是波导模型。这条实录分支在这些锚点上不经过 `clean.json` 振荡器，也不叠加 `final6` 残差，但直接建立在前面的工作之上：`Scripts/export_stage3_notes.py` 用 `MODEL_RMS` 给每段录音校平，这张 44 锚点电平表实测自 `PipaKitSynth` 在默认力度与 masterGain 下的输出；起音实验阶段建立的 44 锚点质量判据则决定 take 选择与相邻锚点替代。在 App 内，实录播放器挂在 `PipaKitSynth` 里，与模型共用同一渲染循环和 masterGain。这条分支也带来自己的问题：设备嗡声、电平校错、坏 take，以及锚点边界上的音色突变。v2.27 至 v2.31 就是这套实录录音库完整的诊断与修正周期。这一轮没有改动拟合套件与起音层。
+自 v2.26 至 v2.33，App 的 2.0 模态音色默认播放清洗后的录音，录音库未覆盖的音位走各自的 2.0.0 拟合配方，音色选择器里的另一项是波导模型。v2.28 至 v2.31 期间每个品位都取最近锚点发声，v2.32 改回只在这 44 个锚点播实录，v2.34 又默认关掉录音开关，让 128 个音位统一走拟合音色与 128 条 `final6` 起音层。在这 44 个锚点上,`PipaKitSynth.pluck` 在调用振荡器声部之前就返回,因此 `clean.json` 振荡器与 `final6` 残差不发声;其余 84 个音位播各自的 2.0.0 拟合配方,并叠加 App v2.33 起补齐的插值 `final6` 起音层。关掉「按弦用实测录音」开关或录音尚未读完时,全部 128 个音位走拟合音色与 `final6` 层,其中 44 个实测、84 个由相邻锚点插值。这条实录分支虽绕过振荡器与残差，却直接建立在前面的工作之上：`Scripts/export_stage3_notes.py` 用 `MODEL_RMS` 给每段录音校平，这张 44 锚点电平表实测自 `PipaKitSynth` 在默认力度与 masterGain 下的输出；起音实验阶段建立的 44 锚点质量判据则决定 take 选择与相邻锚点替代。在 App 内，实录播放器挂在 `PipaKitSynth` 里，与模型共用同一渲染循环和 masterGain。这条分支也带来自己的问题：设备嗡声、电平校错、坏 take，以及锚点边界上的音色突变。v2.27 至 v2.31 就是这套实录录音库完整的诊断与修正周期。这一轮没有改动拟合套件与起音层。
 
-起音增强那条线另见 [`../attack-enhancement/docs/method.md`](../attack-enhancement/docs/method.md)。它在时间上先于本文的工作：从同一批阶段三录音中提取残差，叠加回 2.0.0 模型输出，v2.25 把 `final6` 方案冻结进 App。实录音色随后在 v2.26 加入，直接播放清洗后的录音，不经振荡器，也不叠加残差。两者是在 ZOOM0041–0046 的同一批 44 锚点上先后承接的研究，运行时则在同一引擎内按音位择一发声，不级联。
+起音增强那条线另见 [`../attack-enhancement/docs/method.md`](../attack-enhancement/docs/method.md)。它在时间上先于本文的工作：从同一批阶段三录音中提取残差，叠加回 2.0.0 模型输出，v2.25 把固定参数的 `final6` 层放进 App。实录音色随后在 v2.26 加入，直接播放清洗后的录音，不经振荡器，也不叠加残差。两者是在 ZOOM0041–0046 的同一批 44 锚点上先后承接的研究，运行时则在同一引擎内按音位择一发声，不级联。
 
 目标不是抽象地让实录"更好听"，而是在不改变音高、时序、音量感和其余 39 段尾噪的前提下，消除可听的接缝。
 
@@ -150,7 +170,7 @@ The complete chain is reproducible from the stage-3 split files by running `pyth
 
 录音品号等于 `fret - 6`，所以一弦听感上的品 7→品 8 与品 10→品 11，对应锚点过渡 `f12 → f15` 与 `f15 → f18`。
 
-**播放路径**：`PipaKitSynth.nearestFret(for:)` 取最近锚点，最多差两个半音，再由 `recordedPitchRatio` 做小幅播放速率修正落到标称音高。`PipaRecordedPlayer` 按 `48000 / outputSampleRate` 推进播放头，避免 44.1 kHz 会话把录音整体移调。
+**播放路径**：`PipaKitSynth.pluck` 只在 `clampedFret` 恰好是该弦 11 个锚点之一时进入实录播放器，其余 84 个音位落到各自 2.0.0 拟合配方，并叠加 v2.33 起补齐的插值 `final6` 起音层；`recordedPitchRatio` 做小幅播放速率修正落到标称音高。`PipaRecordedPlayer` 按 `48000 / outputSampleRate` 推进播放头，避免 44.1 kHz 会话把录音整体移调。
 
 ## 3. 离线导出链
 
@@ -224,6 +244,26 @@ The complete chain is reproducible from the stage-3 split files by running `pyth
 
 ## 6. 复现、证据边界与论文可用信息
 
-在 ElectricPipa 工程目录运行 `python3 Scripts/export_stage3_notes.py` 即可从 stage3 切分文件完整复现。`TAKE_OVERRIDES`、`ANCHOR_SUBSTITUTES` 与 `S1_UNIFY` 保存冻结选择，`Core/RecordedNotes/stage3-notes-manifest.json` 记录每段来源、替代比例、音高、电平、底噪与隆隆声。决定 v2.31 取统一版的试听对照是本地输出目录里的 `s1_pin7_11_timbre_unify_compare.wav`（现状 / 纯换 take / 统一版，每段连弹品 6 至品 13）。
+在 ElectricPipa 工程目录运行 `python3 Scripts/export_stage3_notes.py` 即可从 stage3 切分文件完整复现。`TAKE_OVERRIDES`、`ANCHOR_SUBSTITUTES` 与 `S1_UNIFY` 保存定版选择，`Core/RecordedNotes/stage3-notes-manifest.json` 记录每段来源、替代比例、音高、电平、底噪与隆隆声。决定 v2.31 取统一版的试听对照是本地输出目录里的 `s1_pin7_11_timbre_unify_compare.wav`（现状 / 纯换 take / 统一版，每段连弹品 6 至品 13）。
 
-**证据边界**：所有听感判断来自单一听者，没有盲 ABX 测试，也没有他人听音测试；谐波、衰减与底噪是客观量，但接受门槛是主观的。44 个锚点只覆盖每弦 32 品中的 11 品，2.0.0 模态套件的另外 84 个音位没有自己的录音，本锚点上的结论不能外推到它们。实录音色与拟合模态音色在同情共振上仍有差别，因为引擎的同情共振器固定在空弦频率。本次谐波均衡是对三个具体录音做的离线处理，不是对合成模型的改动，因此属于信号准备步骤，而非物理建模结果。
+**证据边界**：所有听感判断来自单一听者，没有盲 ABX 测试，也没有他人听音测试；谐波、衰减与底噪是客观量，但接受门槛是主观的。44 个锚点只覆盖每弦 32 品中的 11 品，2.0.0 模态套件的另外 84 个音位没有自己的录音，本锚点上的结论不能外推到它们；它们自 v2.33 起带有的 `final6` 起音层也来自相邻锚点插值，不是本音位实测残差。实录音色与拟合模态音色在同情共振上仍有差别，因为引擎的同情共振器固定在空弦频率。本次谐波均衡是对三个具体录音做的离线处理，不是对合成模型的改动，因此属于信号准备步骤，而非物理建模结果。
+
+## 7. 全音域对照：v2.31 实录外推 与 v2.32/v2.33 拟合音色
+
+App v2.34 把「按弦用实测录音」默认关掉。为比较两条完整的 128 音位路径而不只看 44 个锚点，用真实 Swift 内核各渲染一遍：48 kHz、力度 0.85、明暗与拨弦位置取中性、每音 2.0 s、音间止音并清空 80 ms。A 是恢复 `PipaRecordedNotes.nearestFret(for:)`、打开实录开关的 v2.31 引擎；B 是当前关掉实录开关的 `PipaKitSynth`，即 `clean.json` 加 128 条 `final6` 起音层。两者共用同一套同情共振器与 `masterGain = 0.5`。试听文件为 `v231_vs_v232_128notes_compare.wav`（先 A 后 B，按 s4 到 s1 顺序弹完全部 128 音位）与 `v231_vs_v232_seams_compare.wav`（四弦与一弦锚点接缝附近共 18 音位）。
+
+| 128 音位指标 | A · v2.31 实录 + 就近外推 | B · v2.32/v2.33 拟合 + final6 |
+|---|---|---|
+| 相对标称音高误差，谐波加权中位（音分） | −4.00（p95 1.15，范围 −22.0 至 10.0） | 0.01（p95 7.88，范围 −8.3 至 10.3） |
+| 0.05–0.55 s 电平（dBFS），中位 / 跨度 | −35.03 / 8.51 dB | −33.29 / 11.47 dB |
+| 峰值（dBFS），中位 / 最大 | −17.99 / −13.28 | −13.93 / −7.70 |
+| 衰减 0.35–0.55 → 0.9–1.9 s（dB），中位 | 7.73 | 9.70 |
+| 起音延迟（ms），中位 / 最大 | 26.86 / 50.06 | 0.00 / 0.81 |
+| 最佳 15 ms 瞬态 / 稳态（dB），中位 | 9.03 | 11.71 |
+| 1.4–1.9 s 的 2–10 kHz 尾噪（dBFS），中位 | −102.98 | −96.36 |
+| 0.05–0.55 s 的 20–100 Hz 隆隆声（dBFS），中位 | −65.63 | −45.40 |
+| 相邻品位谐波形状对数距离，中位 / p95 / 最大 | 0.037 / 0.552 / 0.854 | 0.141 / 0.330 / 0.607 |
+| 相邻品位电平台阶，中位 / p95 / 最大（dB） | 0.24 / 2.74 / 4.37 | 0.61 / 2.55 / 6.02 |
+| 相邻品位衰减台阶，中位 / p95 / 最大（dB） | 0.46 / 6.25 / 10.47 | 0.64 / 3.81 / 7.19 |
+
+选 B 主要看两点。一是接缝分布：A 的 124 对相邻品位里，84 对共用同一来源锚点，谐波形状距离中位 0.029；但跨锚点的 40 对跳到中位 0.422、p95 0.754、最大 0.854。B 的 124 对集中在中位 0.141、p95 0.330，没有断崖；两者均值接近（0.187 对 0.167），差别在最坏台阶。二是时序与音准：A 把 84 个音位拉伸，中位 5.61%、最大 12.25%，谐波组音高平均偏平 4.00 音分，并且每段录音自带的 50 ms 前置静音变成每次拨弦的起音延迟；B 从 0 ms 起音、落在标称音高。在 44 个锚点上与清洗参考对照，先高通 200 Hz 去掉共用的空弦同情共振底，A 的谐波形状距离中位 0.006、B 为 0.214，起音比误差 A 为 0.04 dB、B 为 2.85 dB。B 的代价是中位电平高 1.7 dB、128 音位电平跨度宽 3.3 dB、20–100 Hz 隆隆声高约 20 dB，以及在锚点上与真琴的谐波形状距离中位 0.214。这些都不是盲听测试，而是单人听感决定背后的客观判据。

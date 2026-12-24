@@ -1,0 +1,63 @@
+<svg viewBox="0 0 680 628" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>Two playback paths of ElectricPipa and their shared foundation</title>
+<desc>Both paths share the stage3 recordings, MODEL_RMS calibration and the PipaKitSynth render loop. Path A cleans 44 takes and stretches the nearest anchor across all 128 positions; path B synthesises 128 fitted notes with a 128-entry final6 attack layer and is the default since v2.34.</desc>
+<defs>
+<marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+<marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+.th { font-size: 14px; font-weight: 500; }
+.ts { font-size: 12px; font-weight: 400; }
+</style>
+</defs>
+<rect x="0" y="0" width="680" height="628" fill="#ffffff"/>
+<text class="th" x="40" y="48" fill="#1f2328">Shared foundation · measurement source and calibration</text>
+<rect x="40" y="62" width="600" height="56" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="0.5"/>
+<text class="th" x="60" y="84" fill="#1f2328" dominant-baseline="central">stage3 recordings ZOOM0041–0046: 4 strings × 11 frets = 44 anchors</text>
+<text class="ts" x="60" y="104" fill="#57606a" dominant-baseline="central">MODEL_RMS per-anchor level table · 44-anchor quality criteria</text>
+<text class="ts" x="40" y="134" fill="#57606a">One recording set, two mutually exclusive paths; chosen by position at runtime, not cascaded</text>
+<rect x="40" y="148" width="4" height="14" rx="2" fill="#0969da"/>
+<text class="th" x="52" y="156" fill="#1f2328" dominant-baseline="central">A · Recorded + extrapolation (v2.31)</text>
+<rect x="358" y="148" width="4" height="14" rx="2" fill="#0f766e"/>
+<text class="th" x="370" y="156" fill="#1f2328" dominant-baseline="central">B · Fitted + final6 (v2.34 default)</text>
+<rect x="40" y="172" width="282" height="56" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.5"/>
+<text class="th" x="58" y="192" fill="#0969da" dominant-baseline="central">export_stage3_notes.py</text>
+<text class="ts" x="58" y="212" fill="#1f2328" dominant-baseline="central">High-pass, level, take swap</text>
+<rect x="40" y="258" width="282" height="56" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.5"/>
+<text class="th" x="58" y="278" fill="#0969da" dominant-baseline="central">44 cleaned WAV files</text>
+<text class="ts" x="58" y="298" fill="#1f2328" dominant-baseline="central">11 frets × 4 strings, bundled</text>
+<rect x="40" y="344" width="282" height="56" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.5"/>
+<text class="th" x="58" y="364" fill="#0969da" dominant-baseline="central">nearestFret + stretch</text>
+<text class="ts" x="58" y="384" fill="#1f2328" dominant-baseline="central">128 positions → nearest anchor</text>
+<rect x="40" y="430" width="282" height="56" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.5"/>
+<text class="th" x="58" y="450" fill="#0969da" dominant-baseline="central">PipaRecordedPlayer</text>
+<text class="ts" x="58" y="470" fill="#1f2328" dominant-baseline="central">Catmull-Rom, 8 voices</text>
+<rect x="358" y="172" width="282" height="56" rx="8" fill="#e6fffa" stroke="#5eead4" stroke-width="0.5"/>
+<text class="th" x="376" y="192" fill="#0f766e" dominant-baseline="central">modal-fitting/2.0.0</text>
+<text class="ts" x="376" y="212" fill="#1f2328" dominant-baseline="central">clean.json, 128 positions</text>
+<rect x="358" y="258" width="282" height="56" rx="8" fill="#e6fffa" stroke="#5eead4" stroke-width="0.5"/>
+<text class="th" x="376" y="278" fill="#0f766e" dominant-baseline="central">final6 measured residuals</text>
+<text class="ts" x="376" y="298" fill="#1f2328" dominant-baseline="central">Take − sine reconstruction, 44</text>
+<rect x="358" y="344" width="282" height="56" rx="8" fill="#e6fffa" stroke="#5eead4" stroke-width="0.5"/>
+<text class="th" x="376" y="364" fill="#0f766e" dominant-baseline="central">extend_attack_layer_128.py</text>
+<text class="ts" x="376" y="384" fill="#1f2328" dominant-baseline="central">84 interpolated → 128 layers</text>
+<rect x="358" y="430" width="282" height="56" rx="8" fill="#e6fffa" stroke="#5eead4" stroke-width="0.5"/>
+<text class="th" x="376" y="450" fill="#0f766e" dominant-baseline="central">PipaKitVoice per note</text>
+<text class="ts" x="376" y="470" fill="#1f2328" dominant-baseline="central">17–30 sines + attack residual</text>
+<line x1="181" y1="228" x2="181" y2="254" stroke="#0969da" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+<line x1="181" y1="314" x2="181" y2="340" stroke="#0969da" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+<line x1="181" y1="400" x2="181" y2="426" stroke="#0969da" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+<line x1="181" y1="486" x2="181" y2="512" stroke="#0969da" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+<line x1="499" y1="228" x2="499" y2="254" stroke="#0f766e" stroke-width="1.5" fill="none" marker-end="url(#arr-teal)"/>
+<line x1="499" y1="314" x2="499" y2="340" stroke="#0f766e" stroke-width="1.5" fill="none" marker-end="url(#arr-teal)"/>
+<line x1="499" y1="400" x2="499" y2="426" stroke="#0f766e" stroke-width="1.5" fill="none" marker-end="url(#arr-teal)"/>
+<line x1="499" y1="486" x2="499" y2="512" stroke="#0f766e" stroke-width="1.5" fill="none" marker-end="url(#arr-teal)"/>
+<rect x="40" y="516" width="600" height="56" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="0.5"/>
+<text class="th" x="60" y="538" fill="#1f2328" dominant-baseline="central">Shared engine · one PipaKitSynth render loop</text>
+<text class="ts" x="60" y="558" fill="#57606a" dominant-baseline="central">Sympathetic resonators · masterGain = 0.5 · AVAudioSourceNode → 48 kHz</text>
+<text class="ts" x="40" y="588" fill="#57606a">A: clean.json and final6 stay silent. Since v2.34 B is default; the 44 WAVs stay optional.</text>
+</svg>
