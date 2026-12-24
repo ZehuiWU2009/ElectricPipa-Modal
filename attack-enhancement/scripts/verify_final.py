@@ -14,14 +14,14 @@ def write24(st,sr,p):
     x=np.clip(np.asarray(st).reshape(-1),-1,1); q=(x*8388607).astype(np.int64)&0xFFFFFF
     b=np.empty(q.size*3,dtype=np.uint8); b[0::3]=(q&0xFF).astype(np.uint8); b[1::3]=((q>>8)&0xFF).astype(np.uint8); b[2::3]=((q>>16)&0xFF).astype(np.uint8)
     w=wave.open(p,'wb'); w.setnchannels(2); w.setsampwidth(3); w.setframerate(sr); w.writeframes(b.tobytes()); w.close()
-def norm3(x):  # 对齐起音、取3秒、峰值归一到1（口径统一）
+def norm3(x): # Align the onset, take 3 s, peak-normalise to 1 (unified convention)
     x=x/max(np.abs(x).max(),1e-9)
     return x[:int(3*SR)]
 def sharp(x): return np.abs(np.diff(x[:int(0.01*SR)])).max()
 def flat(seg):
     N=1<<int(np.log2(len(seg))); sp=np.abs(np.fft.rfft(seg*np.hanning(len(seg)),n=N))+1e-12
     return np.exp(np.log(sp).mean())/sp.mean()
-def trans_ratio(x):  # 前20ms RMS / 0.4-0.8s RMS
+def trans_ratio(x): # First 20 ms RMS / 0.4-0.8 s RMS
     return np.sqrt((x[:int(0.02*SR)]**2).mean())/max(np.sqrt((x[int(0.4*SR):int(0.8*SR)]**2).mean()),1e-12)
 
 REC=cfg.STAGE3 + "/"
@@ -31,21 +31,21 @@ rows=[]
 for tag,(v20,label) in mapping.items():
     on=meta[tag]["onset"]
     rec=read24(f"{REC}pipa01_{tag}_open_tan_medium_01.wav")[:,0]
-    rec3=norm3(rec[int(on*SR):])                       # 录音：从起音点取3秒
+    rec3=norm3(rec[int(on*SR):]) # Recording: take 3 s from the onset
     v=read24(f"{cfg.V20}/{v20}.wav")[:,0]
-    v3=norm3(v)                                        # V2.0：起音在0
+    v3=norm3(v) # V2.0: onset at 0
     r=np.load(f"{cfg.TRANSIENT}/{tag}_residual.npy")[:,0]
     raw_mix=v3.copy()
-    n=min(len(v3),len(r)); raw_mix[:n]+=K*r[:n]           # 残差只覆盖前1.5秒
+    n=min(len(v3),len(r)); raw_mix[:n]+=K*r[:n] # The residual covers only the first 1.5 s
     mix3=norm3(raw_mix)
-    # 统一口径测（全部归一到峰值1后）
+# Measure with the unified convention (all peak-normalised to 1)
     stats={n:dict(sharp=sharp(s),flat=flat(s[:int(0.015*SR)]),tr=trans_ratio(s)) for n,s in [("录音",rec3),("V2.0",v3),("加瞬态",mix3)]}
     rows.append((tag,label,stats))
     print(f"\n{label}  (三信号均: 起音对齐+3秒窗+峰值归一=1)")
     print(f"  {'':8} {'锐度':>8} {'起音平坦度':>10} {'瞬态能量比':>10}")
     for n in ["录音","V2.0","加瞬态"]:
         s=stats[n]; print(f"  {n:8} {s['sharp']:8.3f} {s['flat']:10.3f} {s['tr']:10.2f}")
-    # 生成可听三段（各自归一到0.6，段间0.25s静音）
+# Generate a listenable three-segment comparison (each normalised to 0.6, with 0.25 s of silence between segments)
     seg=lambda s: np.stack([s*0.6,s*0.6],axis=1)
     gap=np.zeros((int(0.25*SR),2))
     out=np.concatenate([seg(rec3),gap,seg(v3),gap,seg(mix3)],axis=0)

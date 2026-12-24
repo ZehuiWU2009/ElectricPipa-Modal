@@ -30,7 +30,7 @@ def norm(v):
     return v/m if m>0 else v
 
 def dist_db(a,b):
-    # 只比较两方都有能量的谐波, 相对最强归一化后的 dB 差
+# Compare only harmonics with energy in both signals; dB difference after normalising to the strongest
     A=20*np.log10(a+1e-9); B=20*np.log10(b+1e-9)
     m=(a>a.max()*1e-3)|(b>b.max()*1e-3)
     return np.sqrt(np.mean((A[m]-B[m])**2))
@@ -41,7 +41,7 @@ for tag,f0 in strings:
     print(f"\n========== {tag} f0={f0} ==========")
     d,sr=read24(fourway+f"{tag}_fourway_recording-old-waveguide-new-waveguide-modal.wav")
     x=d[:,0]
-    # 4 段, 每段取稳态 0.6-1.6s
+# Four segments, taking the 0.6-1.6 s steady state from each
     segs=[("录音",0.5,1.7),("旧波导",3.5,4.7),("新波导",6.5,7.7),("App实测",9.5,10.7)]
     ref=None
     rows=[]

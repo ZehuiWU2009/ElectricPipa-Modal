@@ -16,7 +16,7 @@ def wr(st,sr,p):
     w=wave.open(p,'wb'); w.setnchannels(2); w.setsampwidth(3); w.setframerate(sr); w.writeframes(b.tobytes()); w.close()
 
 def remove_harmonics(x, f0, n_harm=24, width_hz=25):
-    """频域把 f0 各次谐波附近置零(=陷波)，只留宽带噪声；用短窗逐段处理保证时域局部性。"""
+    """Zero out the bands around each harmonic of f0 in the frequency domain (notches), leaving only broadband noise; process in short windows to preserve local time resolution."""
     out=np.zeros_like(x)
     hop=2048; win=4096
     Nfft=4096
@@ -32,7 +32,7 @@ def remove_harmonics(x, f0, n_harm=24, width_hz=25):
         sp=np.fft.rfft(seg*wnd,n=Nfft)
         sp[~notch]=0
         out[s:s+win]+=np.fft.irfft(sp,n=Nfft)[:win]*wnd
-    # 归一化窗口重叠增益
+# Normalise for overlapping window gain
     gain=np.zeros(len(x))
     for s in range(0,len(x)-win+1,hop): gain[s:s+win]+=wnd*wnd
     gain[gain<1e-6]=1

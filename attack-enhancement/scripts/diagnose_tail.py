@@ -30,7 +30,7 @@ def corr(a, b):
 
 
 def peaks(x, f0, label):
-    """列出尾音里最显著的峰，标注是否目标弦谐波。"""
+    """List the most prominent peaks in the tail and mark whether they are harmonics of the target string."""
     x = np.asarray(x)
     N = 1 << 16
     sp = np.abs(np.fft.rfft(x * np.hanning(len(x)), n=N))

@@ -19,7 +19,7 @@ def write24(st,sr,path):
 def flatness(seg):
     N=1<<int(np.log2(len(seg))); sp=np.abs(np.fft.rfft(seg*np.hanning(len(seg)),n=N))+1e-12
     return np.exp(np.log(sp).mean())/sp.mean()
-def sharp(x):  # 前10ms一阶差分峰值/全程峰值
+def sharp(x): # First 10 ms first-difference peak / overall peak
     return np.abs(np.diff(x[:int(0.01*SR)])).max()/np.abs(x).max()
 
 mapping={"s1":"s1_a3_220","s4":"s4_A2_110"}

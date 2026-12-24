@@ -26,7 +26,7 @@ POS_ORDER = ["open", "xiang5", "pin01", "pin03", "pin06", "pin09", "pin12", "pin
 POS_FRET = {"open": 0, "xiang5": 5, "pin01": 7, "pin03": 9, "pin06": 12,
             "pin09": 15, "pin12": 18, "pin15": 21, "pin18": 24, "pin21": 27, "pin24": 31}
 
-# 坏音：稳态近底噪，不能做锚点（README 4.4/4.5）
+# Bad notes: steady state near the noise floor, unusable as anchors (README 4.4/4.5)
 BAD = {("s1", "pin21"), ("s2", "pin21"), ("s3", "pin21"),
        ("s4", "pin21"), ("s3", "pin09"), ("s1", "pin15")}
 
@@ -54,14 +54,14 @@ def main():
         "global": {},
         "strings": {},
         "positions": {},
-        "model_f0": {},   # 合成端唯一音高依据：clean.json 每弦32格
+        "model_f0": {}, # The only pitch source on the synthesis side: 32 frets per string in clean.json
     }
 
-    # 模型音高表
+# Model pitch table
     for si, s in enumerate(["s1", "s2", "s3", "s4"]):
         pack["model_f0"][s] = [round(clean[si * 32 + f]["modes"][0]["hz"], 3) for f in range(32)]
 
-    # 拟合 loud = a*ln(tau) + b（38 锚点）
+# Fit loud = a*ln(tau) + b (38 anchors)
     xs, ys = [], []
     for s in ["s1", "s2", "s3", "s4"]:
         for p in POS_ORDER:
@@ -80,13 +80,13 @@ def main():
             "r": round(r, 4), "mae_db": round(float(np.abs(ys - pred).mean()), 3),
             "n": int(len(xs)),
         },
-        "attack_rise_ms": 1.0,     # 快升：拨弦第0帧即冲击（前4ms误差据此修正；原12ms是人为ramp）
-        "attack_decay_cap_s": 0.03,  # 起音头衰减上限，尾音由 τ 管
-        "n_harmonics": 24,         # 起音头谐波梳数量（与 V2.0 模态数对齐）
+        "attack_rise_ms": 1.0, # Fast rise: the pluck hits on frame 0 (the first 4 ms error is corrected here; the original 12 ms ramp was artificial)
+        "attack_decay_cap_s": 0.03, # Upper bound on the onset-head decay; the tail is governed by tau
+        "n_harmonics": 24, # Number of harmonics in the onset comb (aligned with the V2.0 modal count)
         "sr": 48000,
     }
 
-    # 每弦：起音亮度/噪声度（中位数 + IQR），剔除坏音
+# Per string: onset brightness / noisiness (median + IQR), excluding bad notes
     for s in ["s1", "s2", "s3", "s4"]:
         cen = [sm[(s, p)]["atk_cen"] for p in POS_ORDER if (s, p) in sm and (s, p) not in BAD]
         noi = [sm[(s, p)]["atk_noise"] for p in POS_ORDER if (s, p) in sm and (s, p) not in BAD]
@@ -97,7 +97,7 @@ def main():
             "noise_iqr": med_iqr(noi)[1:],
         }
 
-    # 每音位：τ（坏音用同弦相邻健康音位线性插值），f0 用实测（仅记录，不用作合成）
+# Per note: tau (linearly interpolated from healthy neighbours on the same string for bad notes); f0 is measured and recorded only, not used for synthesis
     for s in ["s1", "s2", "s3", "s4"]:
         pack["positions"][s] = {}
         good_fret = []
@@ -111,7 +111,7 @@ def main():
                 tau = au[(s, p)]["dec"]
                 status = "measured"
             else:
-                # 邻位线性插值（按 fret）
+# Linear interpolation between neighbouring frets
                 tau = float(np.interp(fret, [x[0] for x in good_fret], [x[1] for x in good_fret]))
                 status = "interpolated"
             pack["positions"][s][str(fret)] = {

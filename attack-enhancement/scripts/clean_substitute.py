@@ -111,7 +111,7 @@ for (ts, tp), (ds, dp) in SUB.items():
     dhz = clean[si*32 + dfret]['modes'][0]['hz']
     vhz = clean[si*32 + tfret]['modes'][0]['hz']
 
-    # 供体残差
+# Donor residual
     drec = rd(find(ds, dp), 2)
     don = onset20(drec[:, 0])
     df0 = detect_f0(drec[:, 0], dhz)
@@ -121,21 +121,21 @@ for (ts, tp), (ds, dp) in SUB.items():
     ratio = vhz / df0
     rs = pitch_shift(dres, ratio)
 
-    # V2.0 与残差都在"原始幅度域"叠加，最后统一峰值归一（不用稳态）。
-    # 原因：V2.0 高把位起音过冲严重（f27 原始 peak/稳态=3747×，f24=100×），
-    # 0.4-0.8s 稳态窗被衰减主导，按它归一会把起音放大到 93×。峰值归一是安全基准。
+# V2.0 and the residual are added in the raw amplitude domain, then peak-normalised together (not by steady state).
+# Reason: V2.0 overshoots badly at high positions (f27 raw peak/steady = 3747x, f24 = 100x),
+# so the 0.4-0.8 s steady-state window is dominated by decay; normalising by it would boost the onset to 93x. Peak normalisation is the safe reference.
     RES_K = 1.5 * 1.6
     v = rd(f'{V20_DIR}/{ts}_f{tfret}.wav')[:, 0]
     vv = v[:N]
     d_st = rms(dseg[int(0.4*SR):int(0.8*SR)])
-    rs_n = rs / d_st * 0.008                     # 残差归一到录音稳态量纲
+    rs_n = rs / d_st * 0.008 # Normalise the residual to the recording steady-state scale
     mix = vv.copy()
     m = min(N, len(rs_n))
     mix[:m] += RES_K * rs_n[:m]
-    # 峰值归一到 0.98（保留相对起音/稳态关系，只解决削波）
+# Peak-normalise to 0.98 (preserves the relative onset/steady ratio while preventing clipping)
     mix = mix * (0.98 / np.abs(mix).max())
 
-    # 目标录音（前半对照）：同样峰值归一
+# Target recording (first half of the comparison): peak-normalised the same way
     trec = rd(find(ts, tp), 2)
     ton = onset20(trec[:, 0])
     tn = min(N, len(trec) - int(ton*SR))

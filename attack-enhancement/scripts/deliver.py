@@ -14,7 +14,7 @@ def write24(st,sr,p):
     b=np.empty(q.size*3,dtype=np.uint8); b[0::3]=(q&0xFF).astype(np.uint8); b[1::3]=((q>>8)&0xFF).astype(np.uint8); b[2::3]=((q>>16)&0xFF).astype(np.uint8)
     w=wave.open(p,'wb'); w.setnchannels(2); w.setsampwidth(3); w.setframerate(sr); w.writeframes(b.tobytes()); w.close()
 def rms(x): return np.sqrt((x**2).mean())
-def tr(x): return rms(x[:int(0.02*SR)])/rms(x[int(0.4*SR):int(0.8*SR)])  # 电平无关
+def tr(x): return rms(x[:int(0.02*SR)])/rms(x[int(0.4*SR):int(0.8*SR)]) # Level-independent
 def peaknorm(x,t=0.6): return x/max(np.abs(x).max(),1e-9)*t
 
 REC=cfg.STAGE3 + "/"
@@ -30,13 +30,13 @@ for tag,(v20,label) in mapping.items():
     r=np.load(f"{cfg.TRANSIENT}/{tag}_residual.npy")[:,0]
     rec3=rec[int(on*SR):int(on*SR)+N]
     v3=v[:N]
-    mix=v3.copy(); n=min(N,len(r)); mix[:n]+=K*r[:n]   # 原始尺度直接加
+    mix=v3.copy(); n=min(N,len(r)); mix[:n]+=K*r[:n] # Add at the original scale
     print(f"  {label}: 录音={tr(rec3):.2f}  V2.0={tr(v3):.2f}  加瞬态={tr(mix):.2f}")
     seg=lambda s: np.stack([peaknorm(s),peaknorm(s)],axis=1)
     gap=np.zeros((int(0.25*SR),2))
     write24(np.concatenate([seg(rec3),gap,seg(v3),gap,seg(mix)],axis=0),SR,
             f"{OUT}ABC_{tag}_recording-V2.0-added-transient.wav")
-# 另出一版 K=2.0 的一弦，供对比强度
+# Also render a K=2.0 version of the first string for an intensity comparison
 tag="s1"; v20="s1_a3_220"; on=meta[tag]["onset"]
 rec=read24(f"{REC}pipa01_{tag}_open_tan_medium_01.wav")[:,0]
 v=read24(f"{cfg.V20}/{v20}.wav")[:,0]

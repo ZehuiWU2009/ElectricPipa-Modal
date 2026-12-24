@@ -20,7 +20,7 @@ def harmonic_peaks(x, sr, f0, t0=0.5, dur=1.0, K=12):
     for k in range(1,K+1):
         fc=k*f0
         if fc>sr/2: break
-        bw=min(fc*0.025, 30)  # ±2.5% 窄窗
+        bw=min(fc*0.025, 30) # +/-2.5% narrow window
         m=(f>=fc-bw)&(f<=fc+bw)
         out.append(sp[m].max() if m.any() else 0)
     return np.array(out)
@@ -35,7 +35,7 @@ def decay_t(x, sr, ref=None):
     return (pki+idx[0])*0.002 if len(idx) else None, pk
 
 def attack(x, sr):
-    # 从 10% 峰值到 90% 峰值的时间
+# Time from 10% to 90% of peak
     w=x[:int(0.02*sr)]
     a=np.abs(w)
     if a.max()==0: return None
@@ -54,7 +54,7 @@ for tag,f0 in strings:
         hp=harmonic_peaks(left,sr,f0)
         ref=hp[0] if hp[0]>0 else 1
         rel=hp/ref
-        # 只列有能量的谐波强度（相对基频 dB）
+# List only harmonics with energy (dB relative to the fundamental)
         hstr=" ".join(f"{20*np.log10(r+1e-12):5.1f}" for r in rel[:8])
         dec,pk=decay_t(left,sr)
         atk=attack(left,sr)

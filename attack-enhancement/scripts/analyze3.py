@@ -1,7 +1,7 @@
 # Created by Zehui Wu (吴泽荟) on 2026/12/18.
 
 import config as cfg  # centralized paths (env: ARP_REC_ROOT / ARP_KIT_CLEAN / ARP_WORK)
-exec(open('analyze2.py').read().split('REC=')[0])  # 复用函数
+exec(open('analyze2.py').read().split('REC=')[0]) # Reuse helper functions
 import numpy as np
 REC=cfg.STAGE3 + "/"
 mapping={"s1":(220,210,235,"s1_a3_220"),"s4":(110,103,118,"s4_A2_110")}

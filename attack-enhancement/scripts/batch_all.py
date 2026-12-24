@@ -21,8 +21,8 @@ OUT = cfg.ALL_NOTES + "/"
 os.makedirs(OUT, exist_ok=True)
 clean = json.load(open(cfg.KIT_CLEAN))
 POS_ORDER = ["open", "xiang5", "pin01", "pin03", "pin06", "pin09", "pin12", "pin15", "pin18", "pin21", "pin24"]
-# 音位 -> 预期 fret（来自录音标注，用于给 f0 检测定 hint，避免跳八度）
-# pin24 实测按 fret31 弹（比 README 的"品号+6"高半音，属既存偏差，以实测为准）
+# note -> expected fret (from the recording annotations, used as an f0 hint to avoid octave jumps)
+# pin24 was measured at fret31 (a semitone above the README "pin + 6" rule; a known offset, trust the measurement)
 POS_FRET = {"open": 0, "xiang5": 5, "pin01": 7, "pin03": 9, "pin06": 12,
             "pin09": 15, "pin12": 18, "pin15": 21, "pin18": 24, "pin21": 27, "pin24": 31}
 BATCH_ZOOMS = ["ZOOM0041", "ZOOM0042", "ZOOM0043", "ZOOM0044", "ZOOM0045", "ZOOM0046"]
@@ -119,7 +119,7 @@ K = 1.5
 N = int(3 * SR)
 for si in range(1, 5):
     tag = f"s{si}"
-    # 预载该弦 32 音的 f0
+# Preload f0 for all 32 notes of this string
     vhz = [clean[(si - 1) * 32 + f]["modes"][0]["hz"] for f in range(32)]
     for pos in POS_ORDER:
         g = [p for z in BATCH_ZOOMS
@@ -132,10 +132,10 @@ for si in range(1, 5):
         start = int(on * SR)
         avail = len(L) - start
         n = min(N, avail)
-        # hint 用音位标注的预期 fret 音高；±15% 窗内自相关测 f0，避免全域跳八度
+# Hint from the annotated expected fret; autocorrelation in a +/-15% window avoids octave jumps
         hint_fret = POS_FRET[pos]
         f0 = detect_f0(L, vhz[hint_fret])
-        # 实测 f0 再吸附到该弦最近的音格（通常就是 hint_fret）
+# Snap the measured f0 to the nearest semitone on this string (usually hint_fret)
         fret = int(np.argmin([abs(1200 * np.log2(h / f0)) for h in vhz]))
         vf0 = vhz[fret]
         ratio = vf0 / f0

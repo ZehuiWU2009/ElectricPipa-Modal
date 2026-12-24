@@ -12,7 +12,7 @@ def read24(path):
     return v.reshape(-1,ch),sr
 
 def onset(x,sr):
-    # 首个超过 -30dBFS 峰值的点
+# First point above the -30 dBFS peak
     hop=int(sr*0.001); m=len(x)//hop
     e=np.sqrt((x[:m*hop].reshape(m,hop)**2).mean(axis=1))
     pk=e.max()
@@ -20,7 +20,7 @@ def onset(x,sr):
     return idx[0]*0.001 if len(idx) else 0
 
 def self_f0(x,sr,lo,hi):
-    # 自相关在 lo-hi 基频范围找峰
+# Autocorrelation peak within the lo-hi fundamental range
     seg=x[int(sr*0.4):int(sr*1.2)]
     seg=seg-seg.mean()
     N=1<<int(np.log2(len(seg)))
@@ -52,7 +52,7 @@ mapping={"s1":(220,210,235,"s1_a3_220"),"s4":(110,103,118,"s4_A2_110")}
 for tag,(f0nom,lo,hi,v20tag) in mapping.items():
     print(f"\n========== {tag} ==========")
     refs=[]
-    # 真实录音 3 次
+# Three real-instrument takes
     for t in [1,2,3]:
         d,sr=read24(f"{REC}pipa01_{tag}_open_tan_medium_{t:02d}.wav")
         x=d[:,0]
@@ -61,7 +61,7 @@ for tag,(f0nom,lo,hi,v20tag) in mapping.items():
         h=harm(x,sr,f0,on+0.3,on+1.3)
         refs.append((f0,todb(h)))
         print(f" 录音{t} on={on:.2f}s f0={f0:.2f}")
-    # 用最接近标称的那次作基准
+# Use the take closest to nominal pitch as the reference
     ref=min(refs,key=lambda r:abs(r[0]-f0nom))[1]
     rmsref=np.mean([r[1] for r in refs],axis=0)
 

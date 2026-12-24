@@ -27,14 +27,14 @@ def rms(x):
 
 
 def decay40(x, on):
-    """从 onset 起，RMS 包络(10ms窗)首次持续低于峰值 -40dB 的时间。"""
+    """Time from onset until the 10 ms-window RMS envelope stays below peak -40 dB."""
     seg = x[int(on * SR):]
     hop = int(0.01 * SR)
     e = np.sqrt((seg[:len(seg) // hop * hop].reshape(-1, hop) ** 2).mean(1))
     pk = e.max()
     thr = pk * 10 ** (-40 / 20)
     below = np.where(e < thr)[0]
-    # 要求连续 5 帧低于阈值才算衰减完成
+# Require 5 consecutive frames below the threshold before counting decay as complete
     for i in below:
         if i + 5 < len(e) and np.all(e[i:i + 5] < thr):
             return i * 0.01
@@ -64,8 +64,8 @@ print("\n=== B. 残差能量结构（起音/尾音/稳态）===")
 print("  音         起音RMS  稳态RMS  尾音RMS  尾/稳   起/稳")
 for e in m:
     if e["pos"] in ("pin18", "pin21", "pin24") or (e["string"] == "s3" and e["pos"] in ("pin06", "pin09", "pin12")):
-        # 从 all_notes wav 里分离：前半=录音, 后半=mix(含残差)。直接读 transient 不可得，
-        # 改用 manifest 的 tail_ratio + 重新算 mix 的起音/稳态
+# Split from the all_notes wav: first half = recording, second half = mix (with residual). The transient is not directly available,
+# so use tail_ratio from the manifest and recompute the mix onset/steady ratio
         import os
         wav = f"{cfg.ALL_NOTES}/{e['out']}"
         z = rd(wav, 2)[:, 0]

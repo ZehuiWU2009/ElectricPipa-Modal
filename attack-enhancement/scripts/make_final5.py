@@ -66,10 +66,12 @@ def harmonic_freqs(seg, sr, f0, K=26):
 
 
 def varying_residual(seg, sr, f0, win_s=0.05, hop_s=0.025):
-    """分段最小二乘：每段独立拟合谐波幅度，重建随时间变化的正弦层。
+    """Piecewise least squares: fit harmonic amplitudes independently in each segment and
+    reconstruct the time-varying sinusoidal layer.
 
-    这样残差里保留的是 1) 起音宽带噪声 2) 谐波幅度的快波动(琴体共鸣/拍频)
-    3) 非谐波的同情共振 —— 而不是被常数系数误算出来的负残差。
+    What remains in the residual is 1) broadband onset noise, 2) fast harmonic-amplitude
+    fluctuation (body resonance / beating), and 3) inharmonic sympathetic resonance —
+    rather than negative residuals caused by constant-coefficient mismatch.
     """
     freqs = harmonic_freqs(seg[int(0.15 * sr):int(0.6 * sr)], sr, f0)
     n = len(seg)
@@ -77,11 +79,11 @@ def varying_residual(seg, sr, f0, win_s=0.05, hop_s=0.025):
     wgt = np.zeros(n)
     win = int(win_s * sr); hop = int(hop_s * sr)
     wnd = np.hanning(win)
-    # 恢复原版 attack ramp：重建层从 0 起 3ms 爬升，避免把假的正弦前沿当作瞬态提取
+# Restore the original attack ramp: the reconstruction layer rises from 0 over 3 ms so a fake sinusoidal front is not extracted as a transient
     ramp = 1.0 - np.exp(-np.arange(n) / sr / 0.003)
     tt = np.arange(win) / sr
     cols = np.column_stack([f(t) for f in (np.cos, np.sin) for t in [2 * np.pi * freqs[:, None] * tt[None, :]]][0]) if False else None
-    # 显式构造基函数: [cos(2pi f1 t), sin(2pi f1 t), cos(2pi f2 t), ...]
+# Explicitly build the basis functions: [cos(2pi f1 t), sin(2pi f1 t), cos(2pi f2 t), ...]
     M = np.empty((win, 2 * len(freqs)))
     for i, f in enumerate(freqs):
         M[:, 2 * i] = np.cos(2 * np.pi * f * tt)
@@ -93,7 +95,7 @@ def varying_residual(seg, sr, f0, win_s=0.05, hop_s=0.025):
     wgt[wgt < 1e-6] = 1
     reb /= wgt
     res = seg - reb
-    # 只在最后 0.15s 淡出，避免 3s 边界咔嗒
+# Fade out only over the last 0.15 s to avoid a click at the 3 s boundary
     fi = int(2.85 * sr)
     if fi < n:
         res[fi:] *= np.linspace(1, 0, n - fi)

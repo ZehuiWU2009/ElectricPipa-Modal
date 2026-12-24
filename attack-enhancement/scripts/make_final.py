@@ -26,25 +26,25 @@ K=1.5
 mapping={"s1":("s1_a3_220","一弦 220Hz"),"s2":("s2_e3_165","二弦 165Hz"),"s3":("s3_d3_147","三弦 147Hz"),"s4":("s4_A2_110","四弦 110Hz")}
 dur=3.0
 for tag,(v20,label) in mapping.items():
-    # 真实录音
+# Real-instrument recording
     d,sr=read24(f"{REC}pipa01_{tag}_open_tan_medium_01.wav"); x=d[:,0]
     on=onset(x); seg_rec=x[int(max(0,on-0.02)*SR):int((on-0.02+dur)*SR)]
     seg_rec=seg_rec/max(np.abs(seg_rec).max(),1e-9)*0.6
-    # V2.0 原版（单声道→双声道）
+# Original V2.0 (mono -> stereo)
     v,_=read24(f"{cfg.V20}/{v20}.wav"); vb=v[:int(dur*SR),0]
     vb=vb/max(np.abs(vb).max(),1e-9)*0.6
-    # V2.0 + 瞬态
+# V2.0 + transient
     r=np.load(f"{cfg.TRANSIENT}/{tag}_residual.npy")
     mix=np.stack([vb,vb],axis=1).copy()
     n=min(len(mix),len(r)); mix[:n]+=K*r[:n]
     mix=np.clip(mix/max(np.abs(mix).max(),1e-9)*0.6,-1,1)
-    # 拼接三段，段间 0.25s 静音
+# Concatenate the three segments with 0.25 s of silence between them
     gap=np.zeros((int(0.25*SR),2))
     A=np.stack([seg_rec,seg_rec],axis=1)
     B=np.stack([vb,vb],axis=1)
     out=np.concatenate([A,gap,B,gap,mix],axis=0)
     p=f"{OUT}AB_{tag}_recording-V2.0-v2.0-added-transient.wav"; write24(out,sr,p)
-    # 指标
+# Metrics
     r0=np.load(f"{cfg.TRANSIENT}/{tag}_residual.npy")[:,0]
     print(f"{label}: 录音sharp={sharp(x[int(on*SR):]):.3f} V2.0={sharp(vb):.3f} "
           f"加瞬态={sharp(mix[:,0]):.3f} | 瞬态能量比(录音/残差)={trans_ratio(x,on):.1f}/{trans_ratio(r0,0):.1f} "

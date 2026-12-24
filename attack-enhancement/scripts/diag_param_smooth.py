@@ -34,7 +34,7 @@ def onset20(x):
 
 
 def centroid(x, sr, f0):
-    """频谱质心（kHz），跳过直流；衡量亮度"""
+    """Spectral centroid in kHz, skipping DC; measures brightness"""
     N = 1 << 16
     sp = np.abs(np.fft.rfft(x * np.hanning(len(x)), n=N))
     fr = np.fft.rfftfreq(N, 1 / sr)
@@ -43,7 +43,7 @@ def centroid(x, sr, f0):
 
 
 def noise_ratio(x, sr, f0, K=8):
-    """谐波带外能量占比：越高越像宽带触弦噪声，越低越像纯谐波"""
+    """Out-of-band harmonic energy fraction: higher means more broadband touch noise, lower means more purely harmonic"""
     N = 1 << 17
     sp = np.abs(np.fft.rfft(x * np.hanning(len(x)), n=N)) ** 2
     fr = np.fft.rfftfreq(N, 1 / sr)
@@ -72,17 +72,17 @@ for s in ["s1", "s2", "s3", "s4"]:
         st = int(on * SR)
         seg = x[st:]
         f0 = e["f0"]
-        # 起音头窗（onset后 0-40ms）
+# Onset-head window (0-40 ms after onset)
         atk = seg[:int(0.04 * SR)]
-        # 稳态窗（onset后 0.4-0.8s），只作相对基准
+# Steady-state window (0.4-0.8 s after onset), relative reference only
         sus = seg[int(0.4 * SR):int(0.8 * SR)]
         if rms(sus) < 1e-8: continue
         rows.append(dict(
             string=s, pos=p, fret=POS_FRET[p],
             atk_rms=rms(atk), sus_rms=rms(sus),
-            atk_loud=20 * np.log10(rms(atk) / rms(sus)),   # 起音相对强度 dB
-            atk_cen=centroid(atk, SR, f0),                  # 起音亮度 kHz
-            atk_noise=noise_ratio(atk, SR, f0),             # 起音噪声度
+            atk_loud=20 * np.log10(rms(atk) / rms(sus)), # Relative onset strength in dB
+            atk_cen=centroid(atk, SR, f0), # Onset brightness in kHz
+            atk_noise=noise_ratio(atk, SR, f0), # Onset noisiness
             atk_flat=float(np.std(atk) / (rms(atk) + 1e-12)),
         ))
 
@@ -109,7 +109,7 @@ for key in ["atk_loud", "atk_cen", "atk_noise"]:
         print(f"  {s}: 量程={rng:.3f} 最大单步跳变={max(norm):.2%} 中位跳变={np.median(norm):.2%}")
     print(f"  全弦平均单步跳变={np.mean(ratios):.2%}")
 
-# 对比：dec（衰减）和 cents 的平滑度
+# Compare the smoothness of decay (dec) and cents
 audit = json.load(open(f"{cfg.DATA}/audit_all44.json"))
 aidx = {(e["string"], e["pos"]): e for e in audit}
 print("\n=== 对照：共鸣衰减 dec 与音高偏差 cents 的平滑度 ===")

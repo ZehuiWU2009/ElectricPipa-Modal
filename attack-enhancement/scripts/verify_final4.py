@@ -18,7 +18,7 @@ def rd(p, ch=1):
 
 
 def nonharmonic(x, f0):
-    """尾音非谐波能量占比：目标弦谐波 ±3% 之外的峰。"""
+    """Fraction of non-harmonic energy in the tail: peaks outside +/-3% of the target string's harmonics."""
     x = np.asarray(x)
     N = 1 << 16
     sp = np.abs(np.fft.rfft(x * np.hanning(len(x)), n=N))
@@ -34,8 +34,8 @@ def nonharmonic(x, f0):
 
 
 def attack_corr(x):
-    """起音叠加感代理指标：0-30ms 与 30-80ms 波形的相位一致性。
-    真瞬态是单次冲击(低相关)，拍频叠加会呈持续振荡(高相关)。"""
+    """Proxy metric for perceived onset layering: phase consistency between the 0-30 ms and 30-80 ms waveforms.
+    A true transient is a single impulse (low correlation), whereas beating yields sustained oscillation (high correlation)."""
     a = x[:int(0.03 * SR)]; b = x[int(0.03 * SR):int(0.08 * SR)]
     a = a - a.mean(); b = b - b.mean()
     n = min(len(a), len(b))

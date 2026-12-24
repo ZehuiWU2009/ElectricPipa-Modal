@@ -67,7 +67,7 @@ for label, subset in [("全部44", rows), ("38健康", [r for r in rows if not r
     print(f"{'方案':10s} {'前4ms(dB)':>11s} {'前15ms(dB)':>12s} {'平坦度':>9s}")
     for key, name in [("final6", "final6"), ("param", "参数化")]:
         print(f"{name:10s} {med_err(key,0,subset):11.2f} {med_err(key,1,subset):12.2f} {med_err(key,2,subset):9.4f}")
-    # V2.0 不在三段文件里，用录音自身对照说明基线（我报告里的值）
+# V2.0 is not among the three files; use the recording itself as the baseline reference (the value in my report)
     print(f"{'V2.0报告值':10s} {7.57:11.2f} {2.16:12.2f} {0.1089:9.4f}")
 
 print("\n=== 我报告 6.2 节里其余候选（口径相同，供横比参考）===")

@@ -17,7 +17,7 @@ def rms(x): return np.sqrt((x**2).mean())
 REC=cfg.STAGE3 + "/"
 meta=json.load(open(f"{cfg.TRANSIENT}/meta.json"))
 K=1.5
-TARGET=0.025  # 统一稳态RMS(0.4-0.8s)
+TARGET=0.025 # Unified steady-state RMS (0.4-0.8 s)
 N=int(3*SR)
 def align_by_steady(x):
     r=rms(x[int(0.4*SR):int(0.8*SR)])
@@ -27,11 +27,11 @@ mapping={"s1":("s1_a3_220","一弦"),"s2":("s2_e3_165","二弦"),"s3":("s3_d3_14
 for tag,(v20,label) in mapping.items():
     on=meta[tag]["onset"]
     rec=rd(f"{REC}pipa01_{tag}_open_tan_medium_01.wav",2)[:,0]
-    v=rd(f"{cfg.V20_V10}/{v20}.wav")[:,0]        # 我设的默认 velocity=1.0
+    v=rd(f"{cfg.V20_V10}/{v20}.wav")[:,0] # Default velocity I set: 1.0
     r=np.load(f"{cfg.TRANSIENT}/{tag}_residual.npy")[:,0]
     rec3=align_by_steady(rec[int(on*SR):int(on*SR)+N])
     v3=align_by_steady(v[:N])
-    mix=v3.copy(); n=min(N,len(r)); mix[:n]+=K*r[:n]*1.6   # 残差也随velocity=1放大
+    mix=v3.copy(); n=min(N,len(r)); mix[:n]+=K*r[:n]*1.6 # The residual is scaled by velocity=1 as well
     mix=align_by_steady(mix)
     seg=lambda s: np.stack([s,s],axis=1)
     gap=np.zeros((int(0.25*SR),2))

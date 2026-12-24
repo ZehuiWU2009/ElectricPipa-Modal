@@ -21,10 +21,10 @@ REC=cfg.STAGE3 + "/"
 dur=3.0
 for tag,v20tag in [("s1","s1_a3_220"),("s4","s4_A2_110")]:
     segs=[]
-    # 真实录音 take1
+# Real-instrument take 1
     d,sr=read24(f"{REC}pipa01_{tag}_open_tan_medium_01.wav"); x=d[:,0]
     pk=np.abs(x).max(); x=x/pk*0.7
-    # 从起音前一点开始
+# Start slightly before the onset
     hop=int(sr*0.001); e=np.sqrt((x[:len(x)//hop*hop].reshape(-1,hop)**2).mean(axis=1))
     on=np.where(e>e.max()*0.03)[0][0]*0.001
     segs.append(x[int(max(0,on-0.05)*sr):int((on-0.05+dur)*sr)])

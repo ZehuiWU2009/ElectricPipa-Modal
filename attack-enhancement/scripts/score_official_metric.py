@@ -50,9 +50,9 @@ for e in MAN:
     rec = z[:3 * SR, 0]
     fin = z[int(3.25 * SR):, 0]
     tag, pos = e['string'], e['pos']
-    # V2.0 原始渲染：按 manifest 吸附的 fret
+# Original V2.0 render: fret snapped according to the manifest
     v20 = rd24(f'{V20}/{tag}_f{e["fret"]}.wav')[:, 0]
-    # 我报告的口径里 onset 前应已对齐到录音起点；V2.0 从第 0 帧即拨弦。
+# In my reporting convention the pre-onset should already be aligned to the recording start; V2.0 plucks from frame 0.
     rec_r4, rec_r15 = ratio_db(rec, 4), ratio_db(rec, 15)
     fin_r4, fin_r15 = ratio_db(fin, 4), ratio_db(fin, 15)
     v_r4, v_r15 = ratio_db(v20, 4), ratio_db(v20, 15)

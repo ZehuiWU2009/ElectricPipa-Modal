@@ -30,7 +30,7 @@ def crest(x):
 
 
 def band_rms(x):
-    """高频(>2kHz)能量比"""
+    """High-frequency (>2 kHz) energy ratio"""
     N = 1 << 15
     sp = np.abs(np.fft.rfft(x * np.hanning(len(x)), n=N)) ** 2
     fr = np.fft.rfftfreq(N, 1 / SR)
@@ -43,7 +43,7 @@ for tag in ["s1", "s2", "s3", "s4"]:
     rec3 = rec[int(on * SR):int(on * SR) + int(3 * SR)]
     z = rd(f"{cfg.FINAL4}/ABC_{tag}_recording-V2.0-tail-resonance.wav", 2)[:, 0]
     mix = z[int(6.5 * SR):]
-    # 用稳态RMS归一化到同一标尺再比起音
+# Normalise by steady-state RMS onto a common scale before comparing onsets
     rs = rms(rec3[int(.4*SR):int(.8*SR)]); ms = rms(mix[int(.4*SR):int(.8*SR)])
     ra = rec3 / rs; ma = mix / ms
     print(f"--- {tag} (归一化到稳态RMS=1) ---")

@@ -64,7 +64,7 @@ def onset20(x):
 
 
 def synth_residual(s, fret, pack, rng):
-    """只查参数包，生成一个音的残差（起音头 + 共鸣层）。"""
+    """Query the parameter pack only and render one note's residual (onset head + resonance layer)."""
     g = pack["global"]
     st = pack["strings"][s]
     tau = pack["positions"][s][str(fret)]["tau_s"]
@@ -72,20 +72,20 @@ def synth_residual(s, fret, pack, rng):
     n = N
     t = np.arange(n) / SR
 
-    # --- 起音头 ---
+# --- Onset head ---
     rise = int(g["attack_rise_ms"] / 1000 * SR)
     dec = g["attack_decay_cap_s"]
-    # 包络：线性快升 -> 指数快衰（cap 到 30ms 时间常数，之后交给共鸣层）
+# Envelope: fast linear rise -> exponential decay (capped at a 30 ms time constant, then handed to the resonance layer)
     env = np.zeros(n)
     env[:rise] = np.linspace(0, 1, rise)
     if rise < n:
         env[rise:] = np.exp(-(t[rise:] - t[rise]) / dec)
-    env[int(0.06 * SR):] *= np.exp(-(t[int(0.06 * SR):] - 0.06) / 0.02)  # 60ms 后加速淡出
+    env[int(0.06 * SR):] *= np.exp(-(t[int(0.06 * SR):] - 0.06) / 0.02) # Accelerated fade-out after 60 ms
 
-    # 谐波梳，幅度按质心 tilt：质心高 -> 高次谐波权重大
+# Harmonic comb, amplitudes tilted by spectral centroid: higher centroid -> more weight on upper harmonics
     nh = g["n_harmonics"]
     cen_hz = st["centroid_khz"] * 1000
-    # k_scale：使谐波能量质心接近目标。粗略取 cen_hz/f0，限制在 [2, nh]
+# k_scale: brings the harmonic energy centroid close to the target. Roughly cen_hz/f0, clamped to [2, nh]
     k_scale = np.clip(cen_hz / f0, 2, nh)
     harm = np.zeros(n)
     for k in range(1, nh + 1):
@@ -94,31 +94,31 @@ def synth_residual(s, fret, pack, rng):
         harm += w * np.sin(2 * np.pi * k * f0 * t + ph)
     harm = harm / (rms(harm) + 1e-12)
 
-    # 带外噪声：noise_ratio 越高，宽带成分越多
+# Out-of-band noise: a higher noise_ratio means more broadband content
     noise = rng.standard_normal(n)
-    # 带通用一阶差分近似高通（去掉与谐波重叠的低频），再归一
+# High-pass approximated by a first-order difference (removes low frequencies overlapping the harmonics), then normalise
     noise = noise - np.concatenate([[0], noise[:-1]])
     noise = noise / (rms(noise) + 1e-12)
     nr = st["noise_ratio"]
     atk = (1 - nr) * harm + nr * noise
     atk = atk * env
 
-    # 起音幅度：loud 模型
+# Onset amplitude: loud model
     loud_db = g["loud_model"]["a"] * np.log(tau) + g["loud_model"]["b"]
     atk = atk * (0.025 * 10 ** (loud_db / 20))
 
-    # --- 共鸣层：exp(-t/τ) 慢衰减窄带噪声 ---
+# --- Resonance layer: slowly decaying narrow-band noise, exp(-t/tau) ---
     res = rng.standard_normal(n)
-    # 低通平滑成"琴体共鸣"质感（滑动平均 ~2ms）
+# Low-pass smoothed into a "body resonance" texture (moving average ~2 ms)
     w = int(0.002 * SR)
     res = np.convolve(res, np.ones(w) / w, mode="same")
     res = res / (rms(res) + 1e-12)
     res = res * np.exp(-t / tau)
-    # 共鸣层幅度：相对起音，取固定小比例；τ 长则总能量大（自然）
+# Resonance amplitude: a small fixed fraction of the onset; longer tau gives more total energy (natural)
     res = res * 0.025 * 0.09
 
     mix = atk + res
-    # 峰值限幅：合成端直接约束，避免 align() 用稳态做分母把起音顶爆
+# Peak limiting: constrained directly on the synthesis side so align() cannot blow up the onset by using steady state as the denominator
     pk = np.abs(mix).max()
     if pk > 0.95:
         mix = mix / pk * 0.95
@@ -129,13 +129,13 @@ def main():
     pack = json.load(open(f"{BASE}/param_pack.json"))
     man = json.load(open(f"{cfg.ALL_NOTES}/manifest.json"))
     mf = {(r["string"], r["pos"]): r for r in man}
-    rng = np.random.default_rng(20261219)  # 固定种子，可复现
+    rng = np.random.default_rng(20261219) # Fixed seed for reproducibility
 
     n_out = 0
     rows = []
     for s in ["s1", "s2", "s3", "s4"]:
         for fret in range(32):
-            # 只处理该弦有实测音位标注的 fret（44 锚点）
+# Only process frets with measured note annotations on this string (44 anchors)
             entry = None
             pos = None
             for fr, e in pack["positions"][s].items():
@@ -150,7 +150,7 @@ def main():
             if not (os.path.exists(vp) and os.path.exists(fp) and g):
                 continue
 
-            # 1. 原录音（onset 对齐，3s，align）
+# 1. Original recording (onset-aligned, 3 s, align)
             x = rd(g[0], 2)[:, 0]
             on = onset20(x)
             st = int(on * SR)
@@ -159,17 +159,17 @@ def main():
                 seg = np.pad(seg, (0, N - len(seg)))
             rec = align(seg)
 
-            # 2. final6（后半段）
+# 2. final6 (second half)
             z = rd(fp, 2)[:, 0][int(3.25 * SR):int(3.25 * SR) + N]
             f6 = align(z)
 
-            # 3. 参数化：V2.0 基底 + 参数残差
+# 3. Parameterised: V2.0 base + parameterised residual
             v = rd(vp)[:, 0][:N]
             v3 = align(v.copy())
             res = synth_residual(s, fret, pack, rng)
             pmix = align(v3 + res)
 
-            # 三段拼接
+# Concatenate the three segments
             gap = np.zeros((int(0.25 * SR), 2))
             seg2 = lambda q: np.stack([q, q], axis=1)
             out = np.concatenate([seg2(rec), gap, seg2(f6), gap, seg2(pmix)], axis=0)
@@ -177,7 +177,7 @@ def main():
             wr(out, SR, op)
             n_out += 1
 
-            # 指标：起音前15ms相对稳态 + 尾音比
+# Metrics: first 15 ms onset relative to steady state + tail ratio
             def q15(q):
                 return rms(q[:int(0.015 * SR)]) / rms(q[int(0.4 * SR):int(0.8 * SR)])
             rows.append(dict(string=s, pos=pos, fret=fret, tau=entry["tau_s"],
@@ -192,7 +192,7 @@ def main():
     json.dump(rows, open(f"{OUT}/metrics.json", "w"), indent=2)
     print(f"三方对比 {n_out} 个 -> {OUT}")
 
-    # 起音前15ms 统计：参数化是否落在录音/final6 附近
+# First 15 ms onset statistics: does the parameterised version land near the recording / final6?
     print("\n=== 起音前15ms RMS/稳态（中位）===")
     for key in ["rec15", "f615", "pm15"]:
         v = [r[key] for r in rows]
@@ -201,7 +201,7 @@ def main():
     for key in ["rec_pk", "f6_pk", "pm_pk"]:
         c = sum(1 for r in rows if r[key] > 0.99)
         print(f"  {key}: {c}/{len(rows)}")
-    # 逐音偏差最大的
+# Largest per-note deviation
     print("\n=== 参数化 vs final6 前15ms 偏差最大 8 个 ===")
     dev = sorted(rows, key=lambda r: abs(r["pm15"] - r["f615"]), reverse=True)[:8]
     for r in dev:
